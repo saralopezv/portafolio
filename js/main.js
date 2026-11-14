@@ -1,0 +1,349 @@
+/**
+ * PORTAFOLIO FRESI - INTERACCIONES Y ANIMACIONES CON GSAP & SCROLLTRIGGER
+ */
+
+document.addEventListener('DOMContentLoaded', () => {
+  // 1. Menú móvil
+  const navToggleBtn = document.querySelector('.nav-toggle-btn');
+  const navMenu = document.querySelector('#nav-menu');
+
+  if (navToggleBtn && navMenu) {
+    navToggleBtn.addEventListener('click', () => {
+      const isOpen = navMenu.classList.toggle('is-open');
+      navToggleBtn.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    navMenu.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        navMenu.classList.remove('is-open');
+        navToggleBtn.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
+
+  // 2. Modal de proyectos
+  const modal = document.querySelector('#modal-proyecto');
+  const modalCat = document.querySelector('#modal-cat');
+  const modalTitle = document.querySelector('#modal-title');
+  const modalDesc = document.querySelector('#modal-desc');
+  const modalCloseBtn = document.querySelector('.modal-close-btn');
+  const modalBackdrop = document.querySelector('.modal-backdrop');
+
+  function openModal(title, category, description) {
+    if (!modal) return;
+    if (modalTitle) modalTitle.textContent = title || 'Proyecto';
+    if (modalCat) modalCat.textContent = category || 'Ilustración';
+    if (modalDesc) modalDesc.textContent = description || 'Detalles del proyecto visual.';
+
+    modal.classList.add('is-active');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    modalCloseBtn?.focus();
+  }
+
+  function closeModal() {
+    if (!modal) return;
+    modal.classList.remove('is-active');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  document.querySelectorAll('.project-card-v2').forEach((card) => {
+    card.addEventListener('click', () => {
+      const title = card.getAttribute('data-title');
+      const cat = card.getAttribute('data-cat');
+      const desc = card.getAttribute('data-desc');
+      openModal(title, cat, desc);
+    });
+  });
+
+  modalCloseBtn?.addEventListener('click', closeModal);
+  modalBackdrop?.addEventListener('click', closeModal);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('is-active')) {
+      closeModal();
+    }
+  });
+
+  // 3. ANIMACIONES GSAP + SCROLLTRIGGER
+  if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+    gsap.registerPlugin(ScrollTrigger);
+
+    const mm = gsap.matchMedia();
+
+    mm.add(
+      {
+        isDesktop: '(min-width: 800px)',
+        reduceMotion: '(prefers-reduced-motion: reduce)'
+      },
+      (context) => {
+        const { isDesktop, reduceMotion } = context.conditions;
+
+        if (reduceMotion) {
+          return;
+        }
+
+        // --- ANIMACIÓN DE ENTRADA HERO ---
+        const heroTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+        heroTl
+          .from('.hero-fresi-title', {
+            duration: 1.2,
+            y: 70,
+            opacity: 0,
+            scale: 1.25,
+            rotation: -4,
+            transformOrigin: 'left bottom'
+          })
+          .from('.draw-line-path', {
+            duration: 0.8,
+            strokeDashoffset: 450,
+            ease: 'power2.inOut'
+          }, '-=0.5')
+          .from('.draw-star-group', {
+            duration: 0.6,
+            scale: 0,
+            rotation: -180,
+            transformOrigin: 'center center',
+            ease: 'back.out(2)'
+          }, '-=0.2')
+          .from('.hero-author-name', {
+            duration: 0.9,
+            x: -60,
+            opacity: 0
+          }, '-=0.4')
+          .from('.draw-line-path-2', {
+            duration: 0.7,
+            strokeDashoffset: 450,
+            ease: 'power2.inOut'
+          }, '-=0.5')
+          .from('.hero-tagline', {
+            duration: 0.8,
+            y: 30,
+            opacity: 0
+          }, '-=0.3')
+          .from('.btn-wine-ref', {
+            duration: 0.7,
+            scale: 0.7,
+            opacity: 0,
+            ease: 'back.out(1.7)'
+          }, '-=0.4')
+          .from('.hero-art-collage > *', {
+            duration: 1.2,
+            y: 80,
+            scale: 0.8,
+            opacity: 0,
+            stagger: 0.15,
+            ease: 'elastic.out(1, 0.6)'
+          }, '-=0.9');
+
+        // --- ANIMACIÓN EXAGERADA DE SCROLL PARA HERO & COLLAGE ---
+        if (isDesktop) {
+          // Pinning / Transformación del texto del Hero al bajar
+          gsap.to('.hero-brand-block', {
+            scrollTrigger: {
+              trigger: '.hero-reference-section',
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 1.2
+            },
+            scale: 0.75,
+            y: -120,
+            rotation: -3,
+            opacity: 0.15,
+            transformOrigin: 'top left'
+          });
+
+          // Parallax multinivel en las capas del collage
+          gsap.to('.paint-splatter-bg', {
+            scrollTrigger: {
+              trigger: '.hero-reference-section',
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 0.5
+            },
+            scale: 1.35,
+            rotation: 25,
+            y: -80
+          });
+
+          gsap.to('.mini-artwork-card', {
+            scrollTrigger: {
+              trigger: '.hero-reference-section',
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 0.7
+            },
+            y: -180,
+            x: -40,
+            rotation: -22
+          });
+
+          gsap.to('.rich-strawberry-hero', {
+            scrollTrigger: {
+              trigger: '.hero-reference-section',
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 1
+            },
+            y: -260,
+            rotation: 35,
+            scale: 1.25
+          });
+
+          gsap.to('.workshop-stamp-wrap', {
+            scrollTrigger: {
+              trigger: '.hero-reference-section',
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 0.6
+            },
+            y: -140,
+            x: 60,
+            scale: 1.3
+          });
+
+          gsap.to('.tag-top-left', {
+            scrollTrigger: {
+              trigger: '.hero-reference-section',
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 0.8
+            },
+            x: -90,
+            y: -160,
+            rotation: -18
+          });
+
+          gsap.to('.tag-bottom-right', {
+            scrollTrigger: {
+              trigger: '.hero-reference-section',
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 1.1
+            },
+            x: 80,
+            y: -220,
+            rotation: 20
+          });
+
+          // --- PARALLAX INTERACTIVO AL MOVER EL MOUSE SOBRE EL COLLAGE ---
+          const collage = document.querySelector('#hero-art-collage');
+          if (collage) {
+            collage.addEventListener('mousemove', (e) => {
+              const rect = collage.getBoundingClientRect();
+              const xRel = (e.clientX - rect.left) / rect.width - 0.5;
+              const yRel = (e.clientY - rect.top) / rect.height - 0.5;
+
+              gsap.to('.rich-strawberry-hero', { x: xRel * 25, y: yRel * 25, duration: 0.6 });
+              gsap.to('.mini-artwork-card', { x: xRel * -20, y: yRel * -20, duration: 0.6 });
+              gsap.to('.workshop-stamp-wrap', { x: xRel * 30, y: yRel * 30, duration: 0.6 });
+              gsap.to('.collage-tag', { x: xRel * -15, y: yRel * -15, duration: 0.6 });
+            });
+
+            collage.addEventListener('mouseleave', () => {
+              gsap.to('.rich-strawberry-hero, .mini-artwork-card, .workshop-stamp-wrap, .collage-tag', {
+                x: 0,
+                y: 0,
+                duration: 0.8,
+                ease: 'power2.out'
+              });
+            });
+          }
+        }
+
+        // --- ANIMACIÓN ENTRADA SECCIÓN SOBRE MÍ ---
+        gsap.from('.gsap-reveal-left', {
+          scrollTrigger: {
+            trigger: '#sobre-mi',
+            start: 'top 75%',
+            toggleActions: 'play none none reverse'
+          },
+          duration: 1.1,
+          x: -100,
+          opacity: 0,
+          ease: 'power3.out'
+        });
+
+        gsap.from('.gsap-reveal-right', {
+          scrollTrigger: {
+            trigger: '#sobre-mi',
+            start: 'top 75%',
+            toggleActions: 'play none none reverse'
+          },
+          duration: 1.2,
+          x: 120,
+          rotation: 12,
+          opacity: 0,
+          ease: 'back.out(1.4)'
+        });
+
+        // --- ANIMACIÓN ENTRADA EXAGERADA DE SERVICIOS (STAGGER) ---
+        gsap.from('.gsap-card', {
+          scrollTrigger: {
+            trigger: '#servicios',
+            start: 'top 70%',
+            toggleActions: 'play none none reverse'
+          },
+          duration: 0.9,
+          y: 100,
+          scale: 0.8,
+          rotation: (index) => (index % 2 === 0 ? -6 : 6),
+          opacity: 0,
+          stagger: 0.15,
+          ease: 'back.out(1.7)'
+        });
+
+        // --- ANIMACIÓN DE GALERÍA DE PROYECTOS ---
+        const projectBlocks = gsap.utils.toArray('.gsap-reveal-block');
+        projectBlocks.forEach((block) => {
+          gsap.from(block, {
+            scrollTrigger: {
+              trigger: block,
+              start: 'top 80%',
+              toggleActions: 'play none none reverse'
+            },
+            duration: 1,
+            y: 80,
+            opacity: 0,
+            ease: 'power3.out'
+          });
+
+          const cards = block.querySelectorAll('.gsap-proj');
+          if (cards.length) {
+            gsap.from(cards, {
+              scrollTrigger: {
+                trigger: block,
+                start: 'top 75%',
+                toggleActions: 'play none none reverse'
+              },
+              duration: 0.9,
+              y: 60,
+              scale: 0.9,
+              opacity: 0,
+              stagger: 0.18,
+              ease: 'power2.out'
+            });
+          }
+        });
+
+        // --- ANIMACIÓN SECCIÓN CONTACTO ---
+        gsap.from('.gsap-contact-scale', {
+          scrollTrigger: {
+            trigger: '#contacto',
+            start: 'top 75%',
+            toggleActions: 'play none none reverse'
+          },
+          duration: 1.2,
+          scale: 0.7,
+          rotation: -4,
+          opacity: 0,
+          ease: 'elastic.out(1, 0.6)'
+        });
+      }
+    );
+
+    ScrollTrigger.refresh();
+  }
+});
