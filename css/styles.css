@@ -1,3 +1,66 @@
+/* --------------------------------------------------------------------------
+   UTILIDADES EXTENDIDAS (OVERRIDES DE BULMA Y NUEVAS)
+   -------------------------------------------------------------------------- */
+.bg-cream { background-color: var(--cream); }
+.bg-wine { background-color: var(--wine); color: var(--cream); }
+.bg-plum { background-color: var(--plum); color: var(--cream); }
+
+.has-text-plum { color: var(--plum) !important; }
+.has-text-wine { color: var(--wine) !important; }
+
+.tag.is-light-plum { background-color: rgba(65, 35, 47, 0.1); color: var(--plum); font-weight: 600; border: 1px solid rgba(65, 35, 47, 0.2); }
+.tag.is-light-wine { background-color: rgba(141, 47, 81, 0.1); color: var(--wine); font-weight: 600; border: 1px solid rgba(141, 47, 81, 0.2); }
+
+.page-content {
+  padding-top: 76px;
+  min-height: calc(100vh - 76px - 100px);
+}
+
+.page-header {
+  padding-block: 5rem 3rem;
+  border-bottom: 1px solid var(--line-plum);
+}
+
+.process-box {
+  height: 100%;
+  border: 2px solid var(--plum);
+  box-shadow: 4px 4px 0px var(--plum);
+  padding: 2rem;
+  border-radius: var(--radius-md);
+  transition: transform 0.3s ease;
+}
+
+.process-box:hover {
+  transform: translateY(-5px);
+}
+
+.process-box h3 {
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+  color: var(--plum);
+  margin-bottom: 1rem;
+}
+
+.process-box p {
+  font-size: 0.95rem;
+  color: var(--plum);
+}
+
+.is-active-link {
+  color: var(--wine) !important;
+  font-weight: 700 !important;
+  border-bottom: 2px solid var(--wine);
+  padding-bottom: 4px;
+}
+
+.is-static-rotate {
+  transform: rotate(2deg) !important;
+}
+
+.h-100 {
+  height: 100%;
+}
+
 /* ==========================================================================
    PORTAFOLIO FRESI - ESTILOS PRINCIPALES Y HERO DE REFERENCIA CON COLLAGE
    Paleta:
