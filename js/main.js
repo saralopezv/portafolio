@@ -84,59 +84,26 @@ document.addEventListener('DOMContentLoaded', () => {
           return;
         }
 
-        // --- ANIMACIÓN DE ENTRADA HERO ---
-        const heroTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+                // --- ANIMACIÓN DE ENTRADA HERO ---
+        if (document.querySelector('.hero-fresi-title')) {
+          const heroTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+          heroTl
+            .from('.hero-fresi-title', { duration: 1.2, y: 70, opacity: 0, scale: 1.25, rotation: -4, transformOrigin: 'left bottom' })
+            .from('.draw-line-path', { duration: 0.8, strokeDashoffset: 450, ease: 'power2.inOut' }, '-=0.5')
+            .from('.draw-star-group', { duration: 0.6, scale: 0, rotation: -180, transformOrigin: 'center center', ease: 'back.out(2)' }, '-=0.2')
+            .from('.hero-author-name', { duration: 0.9, x: -60, opacity: 0 }, '-=0.4')
+            .from('.draw-line-path-2', { duration: 0.7, strokeDashoffset: 450, ease: 'power2.inOut' }, '-=0.5')
+            .from('.hero-tagline', { duration: 0.8, y: 30, opacity: 0 }, '-=0.3')
+            .from('.btn-wine-ref', { duration: 0.7, scale: 0.7, opacity: 0, ease: 'back.out(1.7)' }, '-=0.4')
+            .from('.hero-art-collage > *', { duration: 1.2, y: 80, scale: 0.8, opacity: 0, stagger: 0.15, ease: 'elastic.out(1, 0.6)' }, '-=0.9');
+        }
 
-        heroTl
-          .from('.hero-fresi-title', {
-            duration: 1.2,
-            y: 70,
-            opacity: 0,
-            scale: 1.25,
-            rotation: -4,
-            transformOrigin: 'left bottom'
-          })
-          .from('.draw-line-path', {
-            duration: 0.8,
-            strokeDashoffset: 450,
-            ease: 'power2.inOut'
-          }, '-=0.5')
-          .from('.draw-star-group', {
-            duration: 0.6,
-            scale: 0,
-            rotation: -180,
-            transformOrigin: 'center center',
-            ease: 'back.out(2)'
-          }, '-=0.2')
-          .from('.hero-author-name', {
-            duration: 0.9,
-            x: -60,
-            opacity: 0
-          }, '-=0.4')
-          .from('.draw-line-path-2', {
-            duration: 0.7,
-            strokeDashoffset: 450,
-            ease: 'power2.inOut'
-          }, '-=0.5')
-          .from('.hero-tagline', {
-            duration: 0.8,
-            y: 30,
-            opacity: 0
-          }, '-=0.3')
-          .from('.btn-wine-ref', {
-            duration: 0.7,
-            scale: 0.7,
-            opacity: 0,
-            ease: 'back.out(1.7)'
-          }, '-=0.4')
-          .from('.hero-art-collage > *', {
-            duration: 1.2,
-            y: 80,
-            scale: 0.8,
-            opacity: 0,
-            stagger: 0.15,
-            ease: 'elastic.out(1, 0.6)'
-          }, '-=0.9');
+        // --- ANIMACIÓN DE PÁGINAS INTERNAS ---
+        if (document.querySelector('.gsap-page-title')) {
+          gsap.from('.gsap-page-title > *', {
+            duration: 0.8, y: 30, opacity: 0, stagger: 0.1, ease: 'power2.out'
+          });
+        }
 
         // --- ANIMACIÓN EXAGERADA DE SCROLL PARA HERO & COLLAGE ---
         if (isDesktop) {
@@ -254,46 +221,33 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // --- ANIMACIÓN ENTRADA SECCIÓN SOBRE MÍ ---
-        gsap.from('.gsap-reveal-left', {
-          scrollTrigger: {
-            trigger: '#sobre-mi',
-            start: 'top 75%',
-            toggleActions: 'play none none reverse'
-          },
-          duration: 1.1,
-          x: -100,
-          opacity: 0,
-          ease: 'power3.out'
-        });
+                if (document.querySelector('.gsap-reveal-left')) {
+          const leftReveals = gsap.utils.toArray('.gsap-reveal-left');
+          leftReveals.forEach(el => {
+            gsap.from(el, {
+              scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none reverse' },
+              duration: 1.1, x: -100, opacity: 0, ease: 'power3.out'
+            });
+          });
+        }
 
-        gsap.from('.gsap-reveal-right', {
-          scrollTrigger: {
-            trigger: '#sobre-mi',
-            start: 'top 75%',
-            toggleActions: 'play none none reverse'
-          },
-          duration: 1.2,
-          x: 120,
-          rotation: 12,
-          opacity: 0,
-          ease: 'back.out(1.4)'
-        });
+                if (document.querySelector('.gsap-reveal-right')) {
+          const rightReveals = gsap.utils.toArray('.gsap-reveal-right');
+          rightReveals.forEach(el => {
+            gsap.from(el, {
+              scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none reverse' },
+              duration: 1.2, x: 120, rotation: 12, opacity: 0, ease: 'back.out(1.4)'
+            });
+          });
+        }
 
         // --- ANIMACIÓN ENTRADA EXAGERADA DE SERVICIOS (STAGGER) ---
-        gsap.from('.gsap-card', {
-          scrollTrigger: {
-            trigger: '#servicios',
-            start: 'top 70%',
-            toggleActions: 'play none none reverse'
-          },
-          duration: 0.9,
-          y: 100,
-          scale: 0.8,
-          rotation: (index) => (index % 2 === 0 ? -6 : 6),
-          opacity: 0,
-          stagger: 0.15,
-          ease: 'back.out(1.7)'
-        });
+                if (document.querySelector('.gsap-card')) {
+          gsap.from('.gsap-card', {
+            scrollTrigger: { trigger: '.gsap-card', start: 'top 80%', toggleActions: 'play none none reverse' },
+            duration: 0.9, y: 100, scale: 0.8, rotation: (index) => (index % 2 === 0 ? -6 : 6), opacity: 0, stagger: 0.15, ease: 'back.out(1.7)'
+          });
+        }
 
         // --- ANIMACIÓN DE GALERÍA DE PROYECTOS ---
         const projectBlocks = gsap.utils.toArray('.gsap-reveal-block');
@@ -329,18 +283,12 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         // --- ANIMACIÓN SECCIÓN CONTACTO ---
-        gsap.from('.gsap-contact-scale', {
-          scrollTrigger: {
-            trigger: '#contacto',
-            start: 'top 75%',
-            toggleActions: 'play none none reverse'
-          },
-          duration: 1.2,
-          scale: 0.7,
-          rotation: -4,
-          opacity: 0,
-          ease: 'elastic.out(1, 0.6)'
-        });
+                if (document.querySelector('.gsap-contact-scale')) {
+          gsap.from('.gsap-contact-scale', {
+            scrollTrigger: { trigger: '.gsap-contact-scale', start: 'top 80%', toggleActions: 'play none none reverse' },
+            duration: 1.2, scale: 0.7, rotation: -4, opacity: 0, ease: 'elastic.out(1, 0.6)'
+          });
+        }
       }
     );
 
