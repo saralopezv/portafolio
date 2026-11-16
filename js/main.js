@@ -294,4 +294,101 @@ document.addEventListener('DOMContentLoaded', () => {
 
     ScrollTrigger.refresh();
   }
+
+  // --- LÓGICA OPERATIVA (FILTRO, BÚSQUEDA Y PAGINACIÓN) ---
+  const filterBtns = document.querySelectorAll('#portfolio-filters .button');
+  const searchInput = document.getElementById('portfolio-search');
+  const projectBlocks = document.querySelectorAll('#portfolio-grid .project-block');
+  const btnLoadMore = document.getElementById('btn-load-more');
+  
+  if (filterBtns.length > 0 && projectBlocks.length > 0) {
+    // 1. Filtro por categorías
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        // Estilos activos
+        filterBtns.forEach(b => {
+          b.classList.remove('is-active', 'btn-cream', 'has-text-plum');
+          b.classList.add('is-outlined', 'has-text-cream');
+          b.style.borderColor = 'var(--cream)';
+        });
+        e.target.classList.add('is-active', 'btn-cream');
+        e.target.classList.remove('is-outlined', 'has-text-cream');
+        e.target.style.borderColor = 'transparent';
+
+        const filterVal = e.target.getAttribute('data-filter');
+        
+        projectBlocks.forEach(block => {
+          const category = block.getAttribute('data-category');
+          if (filterVal === 'all' || category === filterVal) {
+            block.style.display = 'block';
+          } else {
+            block.style.display = 'none';
+          }
+        });
+        ScrollTrigger.refresh();
+      });
+    });
+
+    // 2. Búsqueda en vivo
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        const query = e.target.value.toLowerCase();
+        
+        projectBlocks.forEach(block => {
+          let hasMatch = false;
+          const cards = block.querySelectorAll('.project-card-v2');
+          
+          cards.forEach(card => {
+            const title = card.getAttribute('data-title').toLowerCase();
+            const desc = card.getAttribute('data-desc').toLowerCase();
+            if (title.includes(query) || desc.includes(query)) {
+              card.parentElement.style.display = '';
+              hasMatch = true;
+            } else {
+              card.parentElement.style.display = 'none';
+            }
+          });
+          
+          // Ocultar bloque si ninguna tarjeta coincide
+          if (!hasMatch && query !== '') {
+            block.style.display = 'none';
+          } else {
+            block.style.display = 'block';
+          }
+        });
+        ScrollTrigger.refresh();
+      });
+    }
+
+    // 3. Paginación / Cargar más
+    if (btnLoadMore) {
+      // Ocultar algunos bloques inicialmente
+      let visibleBlocks = 2;
+      projectBlocks.forEach((block, index) => {
+        if (index >= visibleBlocks) {
+          block.style.display = 'none';
+        }
+      });
+      
+      btnLoadMore.addEventListener('click', () => {
+        visibleBlocks += 2;
+        projectBlocks.forEach((block, index) => {
+          if (index < visibleBlocks) {
+            const activeBtn = document.querySelector('#portfolio-filters .is-active');
+            const filterVal = activeBtn ? activeBtn.getAttribute('data-filter') : 'all';
+            const category = block.getAttribute('data-category');
+            
+            if (filterVal === 'all' || category === filterVal) {
+              block.style.display = 'block';
+            }
+          }
+        });
+        
+        if (visibleBlocks >= projectBlocks.length) {
+          btnLoadMore.parentElement.style.display = 'none';
+        }
+        ScrollTrigger.refresh();
+      });
+    }
+  }
 });

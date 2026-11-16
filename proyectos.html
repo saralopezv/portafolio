@@ -54,8 +54,25 @@
       <section class="projects-section py-6" id="proyectos">
         <div class="container">
           
-          <!-- SECCIÓN 1: CONCEPT ART -->
-          <div class="project-block gsap-reveal-block">
+          <!-- CONTROLES OPERATIVOS (Filtro y Búsqueda) -->
+          <div class="columns is-vcentered mb-6 pb-4" style="border-bottom: 1px solid rgba(254,250,225,0.2);">
+            <div class="column is-8">
+              <div class="buttons filter-buttons" id="portfolio-filters">
+                <button class="button btn-cream is-rounded is-active" data-filter="all">Todos</button>
+                <button class="button is-outlined is-rounded has-text-cream" style="border-color: var(--cream);" data-filter="Concept Art">Concept Art</button>
+                <button class="button is-outlined is-rounded has-text-cream" style="border-color: var(--cream);" data-filter="Ilustración">Ilustraciones</button>
+                <button class="button is-outlined is-rounded has-text-cream" style="border-color: var(--cream);" data-filter="Diseño & Marcas">Diseño & Marcas</button>
+              </div>
+            </div>
+            <div class="column is-4">
+              <input class="input is-rounded" type="text" id="portfolio-search" placeholder="🔍 Buscar por título..." style="background-color: transparent; color: var(--cream); border-color: var(--cream);">
+            </div>
+          </div>
+
+          <!-- CONTENEDOR DE TARJETAS (JS manipulará esto) -->
+          <div id="portfolio-grid">
+            <!-- SECCIÓN 1: CONCEPT ART -->
+            <div class="project-block gsap-reveal-block" data-category="Concept Art">
             <div class="block-label">
               <span class="cat-badge">01 · Concept Art</span>
               <h3>Bocetos, personajes y mundos</h3>
@@ -108,7 +125,7 @@
           </div>
 
           <!-- SECCIÓN 2: ILUSTRACIONES -->
-          <div class="project-block gsap-reveal-block mt-6">
+          <div class="project-block gsap-reveal-block mt-6" data-category="Ilustración">
             <div class="block-label">
               <span class="cat-badge">02 · Ilustraciones</span>
               <h3>Editorial & Narrativa por encargo</h3>
@@ -178,7 +195,7 @@
           </div>
 
           <!-- SECCIÓN 3: DISEÑO (MARCAS) -->
-          <div class="project-block gsap-reveal-block mt-6">
+          <div class="project-block gsap-reveal-block mt-6" data-category="Diseño & Marcas">
             <div class="block-label">
               <span class="cat-badge">03 · Diseño (Marcas)</span>
               <h3>Identidad ilustrada para emprendimientos</h3>
@@ -203,7 +220,7 @@
           </div>
 
           <!-- SECCIÓN 4: OTROS PROYECTOS -->
-          <div class="project-block gsap-reveal-block mt-6">
+          <div class="project-block gsap-reveal-block mt-6" data-category="Otros Proyectos">
             <div class="block-label">
               <span class="cat-badge">04 · Otros Proyectos</span>
               <h3>Redes, web y dirección de arte</h3>
@@ -240,6 +257,12 @@
                 </button>
               </div>
             </div>
+          </div>
+          </div> <!-- Cierre portfolio-grid -->
+
+          <!-- FUNCIONALIDAD: CARGAR MÁS (Paginación) -->
+          <div class="has-text-centered mt-5 mb-6" id="load-more-container">
+            <button class="button btn-cream is-rounded is-medium" id="btn-load-more">Cargar más proyectos ↓</button>
           </div>
 
           <!-- PRÓXIMOS PROYECTOS -->
