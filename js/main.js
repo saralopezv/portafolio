@@ -66,6 +66,81 @@ document.addEventListener('DOMContentLoaded', () => {
       }, '-=0.38');
   }
 
+  // --- ANIMACIONES DE LA PÁGINA DE SERVICIOS ---
+  if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+    if (document.querySelector('.services-page')) {
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (!reduceMotion) {
+        gsap.timeline({ defaults: { ease: 'power3.out' } })
+          .from('.gsap-service-header', {
+            y: 40,
+            autoAlpha: 0,
+            duration: 0.85,
+            stagger: 0.12
+          });
+
+        gsap.to('.spark-one', {
+          y: -18,
+          rotation: 8,
+          repeat: -1,
+          yoyo: true,
+          duration: 2.8,
+          ease: 'sine.inOut'
+        });
+
+        gsap.to('.spark-two', {
+          y: 14,
+          rotation: -8,
+          repeat: -1,
+          yoyo: true,
+          duration: 3.2,
+          ease: 'sine.inOut'
+        });
+
+        gsap.utils.toArray('.gsap-service-card').forEach((card, index) => {
+          gsap.from(card, {
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 82%',
+              toggleActions: 'play none none reverse'
+            },
+            x: index % 2 === 0 ? -90 : 90,
+            y: 35,
+            rotation: index % 2 === 0 ? -2 : 2,
+            autoAlpha: 0,
+            duration: 1,
+            ease: 'back.out(1.35)'
+          });
+        });
+
+        gsap.from('.gsap-service-process', {
+          scrollTrigger: {
+            trigger: '.services-process',
+            start: 'top 78%',
+            toggleActions: 'play none none reverse'
+          },
+          y: 55,
+          autoAlpha: 0,
+          duration: 0.85,
+          stagger: 0.12,
+          ease: 'power3.out'
+        });
+
+        gsap.to('.process-line span', {
+          scrollTrigger: {
+            trigger: '.process-line',
+            start: 'top 80%',
+            toggleActions: 'play none none reverse'
+          },
+          width: '100%',
+          duration: 1.4,
+          ease: 'power2.out'
+        });
+      }
+    }
+  }
+
   // 2. Modal de proyectos
   const modal = document.querySelector('#modal-proyecto');
   const modalCat = document.querySelector('#modal-cat');
