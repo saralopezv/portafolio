@@ -141,6 +141,31 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // --- ANIMACIÓN DE LA PÁGINA DE PRIVACIDAD ---
+  if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+    if (document.querySelector('.privacy-page') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      gsap.timeline({ defaults: { ease: 'power3.out' } })
+        .from('.privacy-kicker', { y: 20, autoAlpha: 0, duration: 0.6 })
+        .from('.privacy-hero h1', { y: 35, autoAlpha: 0, duration: 0.9 }, '-=0.35')
+        .from('.privacy-intro', { y: 22, autoAlpha: 0, duration: 0.65 }, '-=0.45');
+
+      gsap.utils.toArray('.privacy-card').forEach((card, index) => {
+        gsap.from(card, {
+          scrollTrigger: {
+            trigger: card,
+            start: 'top 82%',
+            toggleActions: 'play none none reverse'
+          },
+          y: 45,
+          x: index % 2 === 0 ? -18 : 18,
+          autoAlpha: 0,
+          duration: 0.75,
+          ease: 'power3.out'
+        });
+      });
+    }
+  }
+
   // 2. Modal de proyectos
   const modal = document.querySelector('#modal-proyecto');
   const modalCat = document.querySelector('#modal-cat');

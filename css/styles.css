@@ -1435,6 +1435,113 @@ p:last-child {
 }
 
 /* --------------------------------------------------------------------------
+   PÁGINA DE PRIVACIDAD
+   -------------------------------------------------------------------------- */
+.privacy-page {
+  background: var(--cream);
+}
+
+.privacy-hero {
+  padding-block: 5.5rem 4rem;
+  border-bottom: 2px solid var(--plum);
+  background:
+    radial-gradient(circle at 82% 30%, rgba(186, 208, 123, 0.62) 0 85px, transparent 86px),
+    var(--cream);
+}
+
+.privacy-hero h1 {
+  max-width: 760px;
+  font-size: clamp(3.2rem, 7vw, 6.2rem);
+  line-height: 0.92;
+}
+
+.privacy-hero h1 span {
+  color: var(--wine);
+  font-style: italic;
+}
+
+.privacy-kicker {
+  margin-bottom: 1rem;
+  color: var(--wine);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.privacy-intro {
+  max-width: 650px;
+  margin-top: 1.5rem;
+  font-size: 1.15rem;
+}
+
+.privacy-content {
+  padding-block: 5rem;
+}
+
+.privacy-card {
+  max-width: 900px;
+  margin: 0 auto 1.5rem;
+  padding: 2.3rem 2.5rem;
+  border: 1.5px solid var(--plum);
+  border-radius: 10px 22px 14px 18px;
+  background: rgba(254, 250, 225, 0.82);
+  box-shadow: 7px 7px 0 rgba(141, 47, 81, 0.14);
+}
+
+.privacy-card:nth-child(even) {
+  transform: translateX(18px) rotate(0.35deg);
+}
+
+.privacy-card h2 {
+  margin-bottom: 1rem;
+  color: var(--wine);
+  font-size: 1.55rem;
+}
+
+.privacy-card p {
+  margin-bottom: 0.9rem;
+  line-height: 1.72;
+}
+
+.privacy-card p:last-child {
+  margin-bottom: 0;
+}
+
+.privacy-card a,
+.footer-link {
+  color: var(--yellow);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.privacy-card a {
+  color: var(--wine);
+}
+
+.privacy-date {
+  margin-top: 1.2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line-plum);
+}
+
+.footer-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.footer-link {
+  margin-left: 0.25rem;
+  transition: color 0.2s ease;
+}
+
+.footer-link:hover {
+  color: var(--cream);
+}
+
+/* --------------------------------------------------------------------------
    FOOTER
    -------------------------------------------------------------------------- */
 .site-footer {
@@ -1852,6 +1959,22 @@ p:last-child {
     flex-direction: column;
     gap: 0.8rem;
     text-align: center;
+  }
+
+  .footer-right {
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .privacy-card,
+  .privacy-card:nth-child(even) {
+    padding: 1.7rem 1.35rem;
+    transform: none;
+  }
+
+  .privacy-hero {
+    padding-block: 4.5rem 3.5rem;
+    background: var(--cream);
   }
 
   .modal-details {
