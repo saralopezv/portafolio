@@ -10,15 +10,60 @@ document.addEventListener('DOMContentLoaded', () => {
   if (navToggleBtn && navMenu) {
     navToggleBtn.addEventListener('click', () => {
       const isOpen = navMenu.classList.toggle('is-open');
+      navToggleBtn.classList.toggle('is-open', isOpen);
       navToggleBtn.setAttribute('aria-expanded', String(isOpen));
+
+      if (typeof gsap !== 'undefined' && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        if (isOpen) {
+          gsap.fromTo(navMenu,
+            { autoAlpha: 0, y: -12, scale: 0.96 },
+            { autoAlpha: 1, y: 0, scale: 1, duration: 0.32, ease: 'back.out(1.7)' }
+          );
+          gsap.from('.nav-links.is-open a', {
+            autoAlpha: 0,
+            x: -12,
+            duration: 0.28,
+            stagger: 0.055,
+            ease: 'power2.out'
+          });
+        }
+      }
     });
 
     navMenu.querySelectorAll('a').forEach((link) => {
       link.addEventListener('click', () => {
         navMenu.classList.remove('is-open');
+        navToggleBtn.classList.remove('is-open');
         navToggleBtn.setAttribute('aria-expanded', 'false');
       });
     });
+  }
+
+  const navbar = document.querySelector('.navbar-wrapper');
+  const updateNavbar = () => {
+    navbar?.classList.toggle('is-scrolled', window.scrollY > 18);
+  };
+  updateNavbar();
+  window.addEventListener('scroll', updateNavbar, { passive: true });
+
+  if (typeof gsap !== 'undefined' && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    gsap.timeline({ defaults: { ease: 'power3.out' } })
+      .from('.nav-brand', {
+        y: -10,
+        autoAlpha: 0,
+        scale: 0.94,
+        rotation: 0,
+        duration: 0.55
+      })
+      .from('.nav-links a', {
+        y: -10,
+        autoAlpha: 0,
+        scale: 0.92,
+        rotation: (index) => (index % 2 === 0 ? -3 : 3),
+        duration: 0.48,
+        stagger: 0.07,
+        ease: 'back.out(1.5)'
+      }, '-=0.38');
   }
 
   // 2. Modal de proyectos
