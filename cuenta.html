@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Inicia sesión o crea tu cuenta para enviar y consultar tus solicitudes de servicio." />
+    <title>Mi cuenta | fresí</title>
+    <link rel="icon" type="image/png" href="assets/logo.png" />
+    <link rel="apple-touch-icon" href="assets/logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css" />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <header class="navbar-wrapper">
+      <nav class="container custom-nav" aria-label="Navegación principal">
+        <a class="nav-brand" href="index.html" aria-label="Ir al inicio">
+          <img class="brand-logo" src="assets/logo.png" alt="Fresi Enchanted Lines" />
+        </a>
+        <button class="nav-toggle-btn" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Abrir menú">
+          <span class="toggle-bar"></span>
+          <span class="toggle-bar"></span>
+        </button>
+        <div class="nav-links" id="nav-menu">
+          <a href="sobre-mi.html">Sobre mí</a>
+          <a href="servicios.html">Servicios</a>
+          <a href="proyectos.html">Proyectos</a>
+          <a href="cuenta.html" class="nav-cta is-active-link">Mi cuenta</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="page-content account-page">
+      <section class="account-hero">
+        <div class="container">
+          <p class="account-kicker">Hagamos algo bonito</p>
+          <h1>Tu cuenta <span>y tus solicitudes.</span></h1>
+          <p>Crea tu cuenta, cuéntame qué necesitas y revisa desde aquí el estado de cada solicitud.</p>
+        </div>
+      </section>
+
+      <section class="account-content">
+        <div class="container request-form-container">
+          <div class="account-notice" id="account-notice" role="status" aria-live="polite" hidden></div>
+          <div class="account-config-warning" id="config-warning" role="alert" hidden>
+            <strong>Falta conectar Supabase.</strong>
+            <span>Abre <code>js/supabase-config.js</code> y reemplaza la URL y la Publishable/anon key de tu proyecto.</span>
+          </div>
+
+          <!-- Pantalla de acceso -->
+          <section class="account-card auth-panel" id="auth-panel" aria-labelledby="auth-title">
+            <div class="auth-heading">
+              <p class="account-kicker">Mi cuenta</p>
+              <h2 id="auth-title">Entra o crea tu cuenta</h2>
+              <p>Regístrate una sola vez; después envías tus solicitudes y ves su estado desde aquí.</p>
+            </div>
+
+            <div class="auth-switch" role="tablist" aria-label="Acceso">
+              <button class="auth-tab is-selected" id="tab-login" type="button" role="tab" aria-selected="true" aria-controls="login-form">Iniciar sesión</button>
+              <button class="auth-tab" id="tab-signup" type="button" role="tab" aria-selected="false" aria-controls="signup-form">Crear cuenta</button>
+            </div>
+
+            <form class="account-form" id="login-form" novalidate>
+              <label for="login-email">Correo electrónico</label>
+              <input id="login-email" name="email" type="email" autocomplete="email" maxlength="254" required />
+              <label for="login-password">Contraseña</label>
+              <input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="72" required />
+              <button class="button btn-wine-ref is-rounded account-submit" id="login-submit" type="submit">Entrar</button>
+              <small>Si aún no tienes cuenta, cambia a <strong>Crear cuenta</strong> en la parte superior.</small>
+            </form>
+
+            <form class="account-form" id="signup-form" novalidate hidden>
+              <div class="profile-fields">
+                <div>
+                  <label for="signup-name">Nombre completo</label>
+                  <input id="signup-name" name="full_name" type="text" autocomplete="name" maxlength="120" required />
+                </div>
+                <div>
+                  <label for="signup-phone">Teléfono <span>(opcional)</span></label>
+                  <input id="signup-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" />
+                </div>
+              </div>
+              <label for="signup-email">Correo electrónico</label>
+              <input id="signup-email" name="email" type="email" autocomplete="email" maxlength="254" required />
+              <label for="signup-password">Contraseña <span>(mínimo 6 caracteres)</span></label>
+              <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="6" maxlength="72" required />
+              <label for="signup-confirm">Repite la contraseña</label>
+              <input id="signup-confirm" name="confirm" type="password" autocomplete="new-password" minlength="6" maxlength="72" required />
+              <button class="button btn-wine-ref is-rounded account-submit" id="signup-submit" type="submit">Crear cuenta y entrar</button>
+              <small>Al registrarte entras directamente: no hay correo de confirmación. Consulta la <a href="privacidad.html">política de privacidad</a>.</small>
+            </form>
+          </section>
+
+          <!-- Panel logueado -->
+          <section class="account-dashboard" id="account-dashboard" hidden>
+            <div class="account-card dashboard-bar dashboard-heading">
+              <div>
+                <p class="account-kicker">Mi cuenta</p>
+                <h2 id="dashboard-greeting">Hola</h2>
+                <p class="profile-email" id="dashboard-email"></p>
+              </div>
+              <button class="button is-small account-logout" id="logout-button" type="button">Cerrar sesión</button>
+            </div>
+
+            <div class="account-card public-request-card">
+              <div class="auth-switch dashboard-switch" role="tablist" aria-label="Secciones de la cuenta">
+                <button class="auth-tab is-selected" id="dash-tab-new" type="button" role="tab" aria-selected="true" aria-controls="panel-new">Nueva solicitud</button>
+                <button class="auth-tab" id="dash-tab-list" type="button" role="tab" aria-selected="false" aria-controls="panel-list">Mis solicitudes</button>
+              </div>
+
+              <div class="dashboard-panel" id="panel-new" role="tabpanel">
+                <div class="account-section-heading request-heading">
+                  <div>
+                    <p class="account-kicker">Solicitud de servicio</p>
+                    <h3>¿Qué necesitas?</h3>
+                  </div>
+                  <label class="currency-control" for="request-currency">
+                    <span>Moneda</span>
+                    <select id="request-currency" name="currency">
+                      <option value="COP">COP · Peso colombiano</option>
+                      <option value="USD">USD · Dólar estadounidense</option>
+                    </select>
+                  </label>
+                </div>
+
+                <p class="demo-pricing-note">Tarifas de demostración y editables; el valor final se confirma según el alcance del proyecto.</p>
+                <div id="service-options" class="service-options" aria-live="polite"></div>
+
+                <form id="request-form" class="account-form request-form" novalidate>
+                  <label for="request-details">Cuéntame qué tienes en mente</label>
+                  <textarea id="request-details" name="description" rows="5" minlength="10" maxlength="2000" placeholder="Describe tu idea, uso, estilo, referencias y fechas aproximadas…" required></textarea>
+                  <div class="request-submit-row">
+                    <div class="estimate-total">
+                      <span>Estimado</span>
+                      <strong id="estimated-total">$0</strong>
+                    </div>
+                    <button class="button btn-wine-ref is-rounded" id="submit-request" type="submit">Enviar solicitud</button>
+                  </div>
+                  <small>Tus datos de contacto ya están en tu cuenta, así que no se repiten en la solicitud.</small>
+                </form>
+
+                <div class="request-success" id="request-success" role="status" aria-live="polite" hidden>
+                  <span class="success-spark" aria-hidden="true">✳</span>
+                  <div>
+                    <h3>¡Muchas gracias por escribirme!</h3>
+                    <p>Recibí tu solicitud. Pronto me pondré en contacto contigo para conversar sobre los detalles.</p>
+                  </div>
+                  <button class="button is-small account-outline-button" id="goto-history" type="button">Ver mis solicitudes</button>
+                </div>
+              </div>
+
+              <div class="dashboard-panel" id="panel-list" role="tabpanel" hidden>
+                <div class="account-section-heading">
+                  <div>
+                    <p class="account-kicker">Historial</p>
+                    <h3>Mis solicitudes</h3>
+                  </div>
+                  <button class="button is-small account-outline-button" id="refresh-requests" type="button">Actualizar</button>
+                </div>
+                <div class="request-list" id="request-list"></div>
+                <p class="demo-pricing-note" id="requests-empty" hidden>Todavía no has enviado solicitudes. Envia la primera desde <strong>Nueva solicitud</strong>.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-content">
+        <div class="footer-left"><strong>fresí</strong> · Sara López Valencia</div>
+        <div class="footer-right">Ilustración y diseño crossmedia desde Pereira ✳ <a class="footer-link" href="privacidad.html">Privacidad</a></div>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+    <script src="js/supabase-config.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/account.js"></script>
+  </body>
+</html>
