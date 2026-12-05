@@ -196,6 +196,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const modalCat = document.querySelector('#modal-cat');
   const modalTitle = document.querySelector('#modal-title');
   const modalDesc = document.querySelector('#modal-desc');
+  const modalProjectLinks = document.querySelector('#modal-project-links');
+  const modalProjectInstagram = document.querySelector('#modal-project-instagram');
+  const modalProjectWebsite = document.querySelector('#modal-project-website');
   const modalVisualArea = document.querySelector('#modal-visual-area');
   const modalCloseBtn = document.querySelector('.modal-close-btn');
   const modalBackdrop = document.querySelector('.modal-backdrop');
@@ -384,11 +387,27 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  function openModal(title, category, description, images = [], startingIndex = 0, imageLabel = '') {
+  function setProjectLink(anchor, url) {
+    if (!anchor) return false;
+    const safeUrl = /^https?:\/\//i.test(url || '') ? url : '';
+    anchor.hidden = !safeUrl;
+    if (safeUrl) anchor.href = safeUrl;
+    else anchor.removeAttribute('href');
+    return Boolean(safeUrl);
+  }
+
+  function updateProjectLinks(links = {}) {
+    const hasInstagram = setProjectLink(modalProjectInstagram, links.instagram);
+    const hasWebsite = setProjectLink(modalProjectWebsite, links.website);
+    if (modalProjectLinks) modalProjectLinks.hidden = !(hasInstagram || hasWebsite);
+  }
+
+  function openModal(title, category, description, images = [], startingIndex = 0, imageLabel = '', projectLinks = {}) {
     if (!modal) return;
     if (modalTitle) modalTitle.textContent = title || 'Proyecto';
     if (modalCat) modalCat.textContent = category || 'Ilustración';
     if (modalDesc) modalDesc.textContent = description || 'Detalles del proyecto visual.';
+    updateProjectLinks(projectLinks);
     modalImages = Array.isArray(images) ? images : [];
     modalImageIndex = Math.max(0, Math.min(startingIndex, modalImages.length - 1));
     modalImageLabel = imageLabel || title || 'proyecto';
@@ -441,7 +460,11 @@ document.addEventListener('DOMContentLoaded', () => {
         button.getAttribute('data-desc'),
         images,
         Number.parseInt(button.getAttribute('data-image-index') || '0', 10),
-        button.getAttribute('data-image-label') || button.getAttribute('data-title')
+        button.getAttribute('data-image-label') || button.getAttribute('data-title'),
+        {
+          instagram: button.getAttribute('data-instagram'),
+          website: button.getAttribute('data-website')
+        }
       );
     });
   });

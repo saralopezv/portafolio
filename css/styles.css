@@ -2769,11 +2769,41 @@ body.is-admin-mode .account-content {
   max-width: 68ch;
   font-size: clamp(1rem, 1.2vw, 1.12rem);
   color: var(--plum);
-  margin: 0 0 2rem;
+  margin: 0 0 1.35rem;
   line-height: 1.78;
   letter-spacing: 0.005em;
   overflow-wrap: break-word;
   word-break: normal;
+}
+
+.modal-project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin: 0 0 2rem;
+}
+
+.modal-project-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  border: 1.5px solid var(--wine);
+  border-radius: 999px;
+  background: var(--wine);
+  color: var(--cream);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.modal-project-link:hover,
+.modal-project-link:focus-visible {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: var(--plum-dark);
+  transform: translateY(-2px);
 }
 
 .modal-details {
