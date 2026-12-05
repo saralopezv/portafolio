@@ -22,8 +22,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const requestsEmpty = document.getElementById('requests-empty');
   const panelNew = document.getElementById('panel-new');
   const panelList = document.getElementById('panel-list');
-  const tabNew = document.getElementById('dash-tab-new');
-  const tabList = document.getElementById('dash-tab-list');
+  const toggleSend = document.getElementById('toggle-send');
+  const toggleHistory = document.getElementById('toggle-history');
+
+  const adminPlaceholder = document.getElementById('admin-placeholder');
+  const statTotal = document.getElementById('stat-total');
+  const statPendiente = document.getElementById('stat-pendiente');
+  const statProceso = document.getElementById('stat-proceso');
+  const statEntregada = document.getElementById('stat-entregada');
 
   const listHeading = document.getElementById('list-heading');
   const progressView = document.getElementById('progress-view');
@@ -32,7 +38,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const adminRequestList = document.getElementById('admin-request-list');
   const adminEmpty = document.getElementById('admin-empty');
-  const adminListView = document.getElementById('admin-list-view');
   const adminDetail = document.getElementById('admin-detail');
   const adminGantt = document.getElementById('admin-gantt');
   const adminTasksEmpty = document.getElementById('admin-tasks-empty');
@@ -75,6 +80,154 @@ document.addEventListener('DOMContentLoaded', () => {
     notice.textContent = message;
     notice.className = `account-notice is-${type}`;
     notice.hidden = !message;
+  }
+
+  /* ---------------- Animaciones (GSAP, con respeto a reduced-motion) ---------------- */
+
+  function motionOK() {
+    return Boolean(window.gsap) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function animateList(container) {
+    if (!motionOK() || !container || !container.children.length) return;
+    window.gsap.from(container.children, {
+      y: 14,
+      autoAlpha: 0,
+      duration: 0.4,
+      stagger: 0.05,
+      ease: 'power1.out',
+      clearProps: 'all'
+    });
+  }
+
+  function animatePanelOpen(panel, toggle) {
+    if (!panel) return;
+    const chevron = toggle?.querySelector('.block-chevron');
+    panel.hidden = false;
+    if (!motionOK()) {
+      if (chevron && window.gsap) window.gsap.set(chevron, { rotation: 180 });
+      return;
+    }
+    if (chevron) window.gsap.to(chevron, { rotation: 180, duration: 0.35, ease: 'power2.out' });
+    window.gsap.killTweensOf(panel);
+    window.gsap.fromTo(
+      panel,
+      { height: 0, autoAlpha: 0, overflow: 'hidden' },
+      { height: 'auto', autoAlpha: 1, duration: 0.45, ease: 'power2.inOut', clearProps: 'height,overflow' }
+    );
+  }
+
+  function animatePanelClose(panel, toggle) {
+    if (!panel || panel.hidden) return;
+    const chevron = toggle?.querySelector('.block-chevron');
+    if (!motionOK()) {
+      if (chevron && window.gsap) window.gsap.set(chevron, { rotation: 0 });
+      panel.hidden = true;
+      if (window.gsap) window.gsap.set(panel, { clearProps: 'all' });
+      return;
+    }
+    if (chevron) window.gsap.to(chevron, { rotation: 0, duration: 0.3, ease: 'power2.out' });
+    window.gsap.killTweensOf(panel);
+    window.gsap.to(panel, {
+      height: 0,
+      autoAlpha: 0,
+      duration: 0.35,
+      ease: 'power2.inOut',
+      onComplete: () => {
+        panel.hidden = true;
+        window.gsap.set(panel, { clearProps: 'all' });
+      }
+    });
+  }
+
+  function resetBlocks() {
+    [
+      [panelNew, toggleSend],
+      [panelList, toggleHistory]
+    ].forEach(([panel, toggle]) => {
+      if (!panel) return;
+      if (window.gsap) {
+        window.gsap.killTweensOf(panel);
+        window.gsap.set(panel, { clearProps: 'all' });
+        const chevron = toggle?.querySelector('.block-chevron');
+        if (chevron) window.gsap.set(chevron, { clearProps: 'rotation' });
+      }
+      panel.hidden = true;
+      toggle?.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  function toggleBlock(which) {
+    const panel = which === 'send' ? panelNew : panelList;
+    const other = which === 'send' ? panelList : panelNew;
+    const toggle = which === 'send' ? toggleSend : toggleHistory;
+    const otherToggle = which === 'send' ? toggleHistory : toggleSend;
+
+    if (panel?.hidden) {
+      animatePanelOpen(panel, toggle);
+      toggle?.setAttribute('aria-expanded', 'true');
+      animatePanelClose(other, otherToggle);
+      otherToggle?.setAttribute('aria-expanded', 'false');
+      if (which === 'history') loadRequests();
+    } else {
+      animatePanelClose(panel, toggle);
+      toggle?.setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  function openHistoryBlock() {
+    if (panelNew && !panelNew.hidden) {
+      animatePanelClose(panelNew, toggleSend);
+      toggleSend?.setAttribute('aria-expanded', 'false');
+    }
+    if (panelList?.hidden) {
+      animatePanelOpen(panelList, toggleHistory);
+      toggleHistory?.setAttribute('aria-expanded', 'true');
+    }
+    loadRequests();
+  }
+
+  function animateGantt(container) {
+    if (!motionOK() || !container) return;
+    const bars = container.querySelectorAll('.gantt-bar');
+    const fills = container.querySelectorAll('.gantt-fill');
+    if (!bars.length) return;
+    window.gsap.from(bars, {
+      scaleX: 0,
+      transformOrigin: 'left center',
+      duration: 0.55,
+      stagger: 0.07,
+      ease: 'power2.out',
+      clearProps: 'transform'
+    });
+    window.gsap.from(fills, {
+      scaleX: 0,
+      transformOrigin: 'left center',
+      duration: 0.5,
+      stagger: 0.07,
+      delay: 0.2,
+      ease: 'power2.out',
+      clearProps: 'transform'
+    });
+  }
+
+  function animateDetailIn() {
+    if (!motionOK() || !adminDetail) return;
+    window.gsap.from(adminDetail, { x: 24, autoAlpha: 0, duration: 0.45, ease: 'power2.out', clearProps: 'all' });
+  }
+
+  function animateStats() {
+    if (!motionOK()) return;
+    const cards = adminDashboard?.querySelectorAll('.stat-card');
+    if (!cards?.length) return;
+    window.gsap.from(cards, {
+      y: -10,
+      autoAlpha: 0,
+      duration: 0.45,
+      stagger: 0.08,
+      ease: 'back.out(1.6)',
+      clearProps: 'all'
+    });
   }
 
   function formatMoney(amount, currency) {
@@ -185,13 +338,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  function setAdminMode(active) {
+    document.body.classList.toggle('is-admin-mode', Boolean(active));
+  }
+
   function showAuth() {
+    setAdminMode(false);
     if (authPanel) authPanel.hidden = false;
     if (dashboard) dashboard.hidden = true;
     if (adminDashboard) adminDashboard.hidden = true;
   }
 
   function showDashboard() {
+    setAdminMode(false);
     if (authPanel) authPanel.hidden = true;
     if (dashboard) dashboard.hidden = false;
     if (adminDashboard) adminDashboard.hidden = true;
@@ -199,10 +358,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const emailLine = document.getElementById('dashboard-email');
     if (greeting) greeting.textContent = `Hola, ${session?.full_name || 'de nuevo'}`;
     if (emailLine) emailLine.textContent = session?.email || '';
-    switchDashboardTab('new');
+    // Los dos bloques entran plegados: los precios no se ven hasta abrir «Enviar solicitud».
+    resetBlocks();
   }
 
   function showAdmin() {
+    setAdminMode(true);
     if (authPanel) authPanel.hidden = true;
     if (dashboard) dashboard.hidden = true;
     if (adminDashboard) adminDashboard.hidden = false;
@@ -304,21 +465,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (loginForm) loginForm.hidden = !showLogin;
     if (signupForm) signupForm.hidden = showLogin;
     setNotice('');
-  }
-
-  function switchDashboardTab(tab) {
-    const showNew = tab === 'new';
-    if (tabNew) {
-      tabNew.classList.toggle('is-selected', showNew);
-      tabNew.setAttribute('aria-selected', String(showNew));
-    }
-    if (tabList) {
-      tabList.classList.toggle('is-selected', !showNew);
-      tabList.setAttribute('aria-selected', String(!showNew));
-    }
-    if (panelNew) panelNew.hidden = !showNew;
-    if (panelList) panelList.hidden = showNew;
-    if (!showNew) loadRequests();
   }
 
   /* ---------------- Registro e inicio de sesión ---------------- */
@@ -476,7 +622,7 @@ document.addEventListener('DOMContentLoaded', () => {
     activeRequest = null;
     adminTasks = [];
     if (adminDetail) adminDetail.hidden = true;
-    if (adminListView) adminListView.hidden = false;
+    if (adminPlaceholder) adminPlaceholder.hidden = false;
     resetTaskForm();
     switchAuthTab('login');
     showAuth();
@@ -564,13 +710,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const bar = document.createElement('div');
       bar.className = `gantt-bar gantt-${statusSlug(task.status)}`;
       bar.style.gridColumn = `${startIndex + 2} / ${endIndex + 3}`;
+      bar.setAttribute('title', `${task.title || 'Tarea'} · ${progress}%`);
       const fill = document.createElement('span');
       fill.className = 'gantt-fill';
       fill.style.width = `${progress}%`;
-      const barLabel = document.createElement('span');
-      barLabel.className = 'gantt-bar-label';
-      barLabel.textContent = `${progress}%`;
-      bar.append(fill, barLabel);
+      bar.appendChild(fill);
       row.appendChild(bar);
 
       if (editable && typeof onPick === 'function') {
@@ -648,7 +792,12 @@ document.addEventListener('DOMContentLoaded', () => {
       input.hidden = true;
     });
     updateEstimate();
-    if (successPanel) successPanel.hidden = false;
+    if (successPanel) {
+      successPanel.hidden = false;
+      if (motionOK()) {
+        window.gsap.from(successPanel, { scale: 0.9, autoAlpha: 0, duration: 0.5, ease: 'back.out(1.7)', clearProps: 'all' });
+      }
+    }
     loadRequests();
   }
 
@@ -692,6 +841,8 @@ document.addEventListener('DOMContentLoaded', () => {
       item.append(heading, description, summary, actions);
       requestList.appendChild(item);
     });
+
+    animateList(requestList);
   }
 
   async function loadRequests() {
@@ -764,6 +915,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     renderGantt(userGantt, data, { editable: false });
+    animateGantt(userGantt);
   }
 
   /* ---------------- Vista de administración ---------------- */
@@ -789,6 +941,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     setNotice('');
     renderAdminRequests(data || []);
+    renderStats(data || []);
+    animateStats();
+  }
+
+  function renderStats(rows) {
+    const list = Array.isArray(rows) ? rows : [];
+    const statusOf = (row) => String(row.status || 'pendiente').toLowerCase();
+    if (statTotal) statTotal.textContent = String(list.length);
+    if (statPendiente) statPendiente.textContent = String(list.filter((row) => statusOf(row) === 'pendiente').length);
+    if (statProceso) statProceso.textContent = String(list.filter((row) => statusOf(row).includes('proceso')).length);
+    if (statEntregada) statEntregada.textContent = String(list.filter((row) => statusOf(row).includes('entregad')).length);
   }
 
   function renderAdminRequests(rows) {
@@ -796,10 +959,19 @@ document.addEventListener('DOMContentLoaded', () => {
     adminRequestList.replaceChildren();
     if (adminEmpty) adminEmpty.hidden = rows.length > 0;
 
+    const statusSlugAdmin = (value) => {
+      const slug = String(value || '').toLowerCase();
+      if (slug.includes('entregad')) return 'is-entregada';
+      if (slug.includes('proceso')) return 'is-proceso';
+      return 'is-pendiente';
+    };
+
     rows.forEach((row) => {
       const item = document.createElement('button');
       item.type = 'button';
       item.className = 'admin-request-item';
+      item.dataset.requestId = String(row.id);
+      if (activeRequest && activeRequest.id === row.id) item.classList.add('is-active');
 
       const meta = document.createElement('div');
       meta.className = 'admin-request-meta';
@@ -811,7 +983,7 @@ document.addEventListener('DOMContentLoaded', () => {
       meta.append(who, when);
 
       const email = document.createElement('span');
-      email.className = 'profile-email';
+      email.className = 'admin-request-email';
       email.textContent = userInfo?.email || '';
 
       const description = document.createElement('p');
@@ -820,7 +992,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const footer = document.createElement('div');
       footer.className = 'admin-request-meta';
       const status = document.createElement('span');
-      status.className = 'request-status';
+      status.className = `request-status ${statusSlugAdmin(row.status)}`;
       status.textContent = row.status || 'pendiente';
       const summary = document.createElement('span');
       summary.className = 'admin-request-total';
@@ -831,6 +1003,8 @@ document.addEventListener('DOMContentLoaded', () => {
       item.addEventListener('click', () => openAdminRequest(row));
       adminRequestList.appendChild(item);
     });
+
+    animateList(adminRequestList);
   }
 
   async function openAdminRequest(row) {
@@ -849,20 +1023,20 @@ document.addEventListener('DOMContentLoaded', () => {
       adminStatusSelect.value = allowed.includes(row.status) ? row.status : 'pendiente';
     }
 
-    if (adminListView) adminListView.hidden = true;
+    if (adminPlaceholder) adminPlaceholder.hidden = true;
     if (adminDetail) adminDetail.hidden = false;
     adminTasks = [];
     resetTaskForm();
+    highlightActiveRequest(row.id);
+    animateDetailIn();
     await loadAdminTasks();
   }
 
-  function closeAdminDetail() {
-    activeRequest = null;
-    adminTasks = [];
-    resetTaskForm();
-    if (adminDetail) adminDetail.hidden = true;
-    if (adminListView) adminListView.hidden = false;
-    loadAdminRequests();
+  function highlightActiveRequest(requestId) {
+    if (!adminRequestList) return;
+    adminRequestList.querySelectorAll('.admin-request-item').forEach((item) => {
+      item.classList.toggle('is-active', item.dataset.requestId === requestId);
+    });
   }
 
   async function loadAdminTasks() {
@@ -889,6 +1063,7 @@ document.addEventListener('DOMContentLoaded', () => {
     adminTasks = data || [];
     if (adminTasksEmpty) adminTasksEmpty.hidden = adminTasks.length > 0;
     renderGantt(adminGantt, adminTasks, { editable: true, onPick: loadTaskIntoForm });
+    animateGantt(adminGantt);
   }
 
   function loadTaskIntoForm(task) {
@@ -1023,20 +1198,19 @@ document.addEventListener('DOMContentLoaded', () => {
   loginForm?.addEventListener('submit', handleLogin);
   signupForm?.addEventListener('submit', handleSignup);
 
-  tabNew?.addEventListener('click', () => switchDashboardTab('new'));
-  tabList?.addEventListener('click', () => switchDashboardTab('list'));
+  toggleSend?.addEventListener('click', () => toggleBlock('send'));
+  toggleHistory?.addEventListener('click', () => toggleBlock('history'));
   document.getElementById('logout-button')?.addEventListener('click', handleLogout);
   document.getElementById('refresh-requests')?.addEventListener('click', loadRequests);
   document.getElementById('goto-history')?.addEventListener('click', () => {
     if (successPanel) successPanel.hidden = true;
-    switchDashboardTab('list');
+    openHistoryBlock();
   });
   document.getElementById('back-to-list')?.addEventListener('click', loadRequests);
   requestForm?.addEventListener('submit', handleSubmitRequest);
 
   document.getElementById('admin-logout')?.addEventListener('click', handleLogout);
   document.getElementById('admin-refresh')?.addEventListener('click', loadAdminRequests);
-  document.getElementById('admin-back')?.addEventListener('click', closeAdminDetail);
   adminStatusSelect?.addEventListener('change', handleRequestStatusChange);
   taskForm?.addEventListener('submit', handleTaskSubmit);
   taskCancel?.addEventListener('click', resetTaskForm);

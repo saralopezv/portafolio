@@ -104,95 +104,114 @@
               <button class="button is-small account-logout" id="logout-button" type="button">Cerrar sesión</button>
             </div>
 
-            <div class="account-card public-request-card">
-              <div class="auth-switch dashboard-switch" role="tablist" aria-label="Secciones de la cuenta">
-                <button class="auth-tab is-selected" id="dash-tab-new" type="button" role="tab" aria-selected="true" aria-controls="panel-new">Nueva solicitud</button>
-                <button class="auth-tab" id="dash-tab-list" type="button" role="tab" aria-selected="false" aria-controls="panel-list">Mis solicitudes</button>
-              </div>
+            <div class="dashboard-blocks">
+              <!-- Bloque 1: Enviar solicitud -->
+              <section class="account-card dashboard-block" id="block-send">
+                <button class="block-toggle" id="toggle-send" type="button" aria-expanded="false" aria-controls="panel-new">
+                  <span class="block-toggle-copy">
+                    <span class="account-kicker">Nueva solicitud</span>
+                    <span class="block-title">Enviar solicitud</span>
+                    <span class="block-sub">Elige los servicios, la moneda y cuéntame tu idea.</span>
+                  </span>
+                  <span class="block-chevron" aria-hidden="true">▾</span>
+                </button>
 
-              <div class="dashboard-panel" id="panel-new" role="tabpanel">
-                <div class="account-section-heading request-heading">
-                  <div>
-                    <p class="account-kicker">Solicitud de servicio</p>
-                    <h3>¿Qué necesitas?</h3>
-                  </div>
-                  <label class="currency-control" for="request-currency">
-                    <span>Moneda</span>
-                    <select id="request-currency" name="currency">
-                      <option value="COP">COP · Peso colombiano</option>
-                      <option value="USD">USD · Dólar estadounidense</option>
-                    </select>
-                  </label>
-                </div>
-
-                <p class="demo-pricing-note">Tarifas de demostración y editables; el valor final se confirma según el alcance del proyecto.</p>
-                <div id="service-options" class="service-options" aria-live="polite"></div>
-
-                <form id="request-form" class="account-form request-form" novalidate>
-                  <label for="request-details">Cuéntame qué tienes en mente</label>
-                  <textarea id="request-details" name="description" rows="5" minlength="10" maxlength="2000" placeholder="Describe tu idea, uso, estilo, referencias y fechas aproximadas…" required></textarea>
-                  <div class="request-submit-row">
-                    <div class="estimate-total">
-                      <span>Estimado</span>
-                      <strong id="estimated-total">$0</strong>
-                    </div>
-                    <button class="button btn-wine-ref is-rounded" id="submit-request" type="submit">Enviar solicitud</button>
-                  </div>
-                  <small>Tus datos de contacto ya están en tu cuenta, así que no se repiten en la solicitud.</small>
-                </form>
-
-                <div class="request-success" id="request-success" role="status" aria-live="polite" hidden>
-                  <span class="success-spark" aria-hidden="true">✳</span>
-                  <div>
-                    <h3>¡Muchas gracias por escribirme!</h3>
-                    <p>Recibí tu solicitud. Pronto me pondré en contacto contigo para conversar sobre los detalles.</p>
-                  </div>
-                  <button class="button is-small account-outline-button" id="goto-history" type="button">Ver mis solicitudes</button>
-                </div>
-              </div>
-
-              <div class="dashboard-panel" id="panel-list" role="tabpanel" hidden>
-                <div class="account-section-heading" id="list-heading">
-                  <div>
-                    <p class="account-kicker">Historial</p>
-                    <h3>Mis solicitudes</h3>
-                  </div>
-                  <button class="button is-small account-outline-button" id="refresh-requests" type="button">Actualizar</button>
-                </div>
-                <div class="request-list" id="request-list"></div>
-                <p class="demo-pricing-note" id="requests-empty" hidden>Todavía no has enviado solicitudes. Envia la primera desde <strong>Nueva solicitud</strong>.</p>
-
-                <div class="progress-view" id="progress-view" hidden>
-                  <div class="progress-top">
+                <div class="block-panel dashboard-panel" id="panel-new" hidden>
+                  <div class="account-section-heading request-heading">
                     <div>
-                      <p class="account-kicker">Avances del proyecto</p>
-                      <h3 id="progress-title">Tu solicitud</h3>
+                      <p class="account-kicker">Solicitud de servicio</p>
+                      <h3>¿Qué necesitas?</h3>
                     </div>
-                    <button class="button is-small account-outline-button" id="back-to-list" type="button">← Volver a mis solicitudes</button>
+                    <label class="currency-control" for="request-currency">
+                      <span>Moneda</span>
+                      <select id="request-currency" name="currency">
+                        <option value="COP">COP · Peso colombiano</option>
+                        <option value="USD">USD · Dólar estadounidense</option>
+                      </select>
+                    </label>
                   </div>
 
-                  <div class="progress-info">
-                    <div class="request-history-heading">
-                      <span id="progress-date"></span>
-                      <span class="request-status" id="progress-status">pendiente</span>
-                    </div>
-                    <p id="progress-description"></p>
-                    <strong id="progress-summary"></strong>
-                  </div>
+                  <p class="demo-pricing-note">Tarifas de demostración y editables; el valor final se confirma según el alcance del proyecto.</p>
+                  <div id="service-options" class="service-options" aria-live="polite"></div>
 
-                  <div>
-                    <p class="account-kicker">Flujo de trabajo</p>
-                    <div class="gantt" id="user-gantt"></div>
-                    <p class="demo-pricing-note" id="user-gantt-empty" hidden>Todavía no hay tareas publicadas para esta solicitud. Cuando haya avances aparecerán aquí.</p>
+                  <form id="request-form" class="account-form request-form" novalidate>
+                    <label for="request-details">Cuéntame qué tienes en mente</label>
+                    <textarea id="request-details" name="description" rows="5" minlength="10" maxlength="2000" placeholder="Describe tu idea, uso, estilo, referencias y fechas aproximadas…" required></textarea>
+                    <div class="request-submit-row">
+                      <div class="estimate-total">
+                        <span>Estimado</span>
+                        <strong id="estimated-total">$0</strong>
+                      </div>
+                      <button class="button btn-wine-ref is-rounded" id="submit-request" type="submit">Enviar solicitud</button>
+                    </div>
+                    <small>Tus datos de contacto ya están en tu cuenta, así que no se repiten en la solicitud.</small>
+                  </form>
+
+                  <div class="request-success" id="request-success" role="status" aria-live="polite" hidden>
+                    <span class="success-spark" aria-hidden="true">✳</span>
+                    <div>
+                      <h3>¡Muchas gracias por escribirme!</h3>
+                      <p>Recibí tu solicitud. Pronto me pondré en contacto contigo para conversar sobre los detalles.</p>
+                    </div>
+                    <button class="button is-small account-outline-button" id="goto-history" type="button">Ver mis solicitudes</button>
                   </div>
                 </div>
-              </div>
+              </section>
+
+              <!-- Bloque 2: Mis solicitudes -->
+              <section class="account-card dashboard-block" id="block-history">
+                <button class="block-toggle" id="toggle-history" type="button" aria-expanded="false" aria-controls="panel-list">
+                  <span class="block-toggle-copy">
+                    <span class="account-kicker">Historial</span>
+                    <span class="block-title">Mis solicitudes</span>
+                    <span class="block-sub">Estado, avances y flujo de trabajo de cada solicitud.</span>
+                  </span>
+                  <span class="block-chevron" aria-hidden="true">▾</span>
+                </button>
+
+                <div class="block-panel dashboard-panel" id="panel-list" hidden>
+                  <div class="account-section-heading" id="list-heading">
+                    <div>
+                      <p class="account-kicker">Historial</p>
+                      <h3>Mis solicitudes</h3>
+                    </div>
+                    <button class="button is-small account-outline-button" id="refresh-requests" type="button">Actualizar</button>
+                  </div>
+                  <div class="request-list" id="request-list"></div>
+                  <p class="demo-pricing-note" id="requests-empty" hidden>Todavía no has enviado solicitudes. Envia la primera desde <strong>Enviar solicitud</strong>.</p>
+
+                  <div class="progress-view" id="progress-view" hidden>
+                    <div class="progress-top">
+                      <div>
+                        <p class="account-kicker">Avances del proyecto</p>
+                        <h3 id="progress-title">Tu solicitud</h3>
+                      </div>
+                      <button class="button is-small account-outline-button" id="back-to-list" type="button">← Volver a mis solicitudes</button>
+                    </div>
+
+                    <div class="progress-info">
+                      <div class="request-history-heading">
+                        <span id="progress-date"></span>
+                        <span class="request-status" id="progress-status">pendiente</span>
+                      </div>
+                      <p id="progress-description"></p>
+                      <strong id="progress-summary"></strong>
+                    </div>
+
+                    <div>
+                      <p class="account-kicker">Flujo de trabajo</p>
+                      <div class="gantt" id="user-gantt"></div>
+                      <p class="demo-pricing-note" id="user-gantt-empty" hidden>Todavía no hay tareas publicadas para esta solicitud. Cuando haya avances aparecerán aquí.</p>
+                    </div>
+                  </div>
+                </div>
+              </section>
             </div>
           </section>
 
           <!-- Panel de administración -->
-          <section class="account-dashboard" id="admin-dashboard" hidden>
-            <div class="account-card dashboard-bar dashboard-heading">
+          <section class="account-dashboard admin-scope" id="admin-dashboard" hidden>
+            <div class="admin-topbar">
               <div>
                 <p class="account-kicker">Panel de administración</p>
                 <h2 id="admin-greeting">Hola</h2>
@@ -200,88 +219,119 @@
               </div>
               <div class="admin-heading-actions">
                 <span class="admin-badge">Admin</span>
-                <button class="button is-small account-logout" id="admin-logout" type="button">Cerrar sesión</button>
+                <button class="button is-small admin-outline-button" id="admin-logout" type="button">Cerrar sesión</button>
               </div>
             </div>
 
-            <div class="account-card public-request-card">
-              <div id="admin-list-view">
-                <div class="account-section-heading">
+            <div class="admin-stats" id="admin-stats">
+              <div class="stat-card">
+                <span class="stat-dot is-total" aria-hidden="true"></span>
+                <strong id="stat-total">0</strong>
+                <span class="stat-label">Solicitudes</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-dot is-pendiente" aria-hidden="true"></span>
+                <strong id="stat-pendiente">0</strong>
+                <span class="stat-label">Pendientes</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-dot is-proceso" aria-hidden="true"></span>
+                <strong id="stat-proceso">0</strong>
+                <span class="stat-label">En proceso</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-dot is-entregada" aria-hidden="true"></span>
+                <strong id="stat-entregada">0</strong>
+                <span class="stat-label">Entregadas</span>
+              </div>
+            </div>
+
+            <div class="admin-layout">
+              <div class="admin-inbox">
+                <div class="admin-inbox-head">
                   <div>
-                    <p class="account-kicker">Bandeja de entrada</p>
-                    <h3>Solicitudes recibidas</h3>
+                    <p class="account-kicker">Bandeja</p>
+                    <h3>Solicitudes</h3>
                   </div>
-                  <button class="button is-small account-outline-button" id="admin-refresh" type="button">Actualizar</button>
+                  <button class="button is-small admin-outline-button" id="admin-refresh" type="button">Actualizar</button>
                 </div>
                 <div class="admin-request-list" id="admin-request-list"></div>
-                <p class="demo-pricing-note" id="admin-empty" hidden>Todavía no hay solicitudes. Cuando un cliente envíe una aparecerá aquí.</p>
+                <p class="admin-note" id="admin-empty" hidden>Todavía no hay solicitudes. Cuando un cliente envíe una aparecerá aquí.</p>
               </div>
 
-              <div class="admin-detail" id="admin-detail" hidden>
-                <div class="admin-detail-top">
-                  <button class="button is-small account-outline-button" id="admin-back" type="button">← Volver a la bandeja</button>
-                  <label class="currency-control" for="admin-request-status">
-                    <span>Estado de la solicitud</span>
-                    <select id="admin-request-status">
-                      <option value="pendiente">Pendiente</option>
-                      <option value="en proceso">En proceso</option>
-                      <option value="entregada">Entregada</option>
-                    </select>
-                  </label>
+              <div class="admin-detail-col">
+                <div class="admin-placeholder" id="admin-placeholder">
+                  <span class="placeholder-spark" aria-hidden="true">✳</span>
+                  <p>Selecciona una solicitud de la bandeja para ver su detalle y editar el flujo de trabajo.</p>
                 </div>
 
-                <div class="admin-detail-info">
-                  <p class="account-kicker" id="detail-client">Cliente</p>
-                  <p id="detail-description"></p>
-                  <strong id="detail-summary"></strong>
-                  <p class="profile-email" id="detail-date"></p>
-                </div>
-
-                <div class="admin-tasks">
-                  <div class="account-section-heading">
+                <div class="admin-detail" id="admin-detail" hidden>
+                  <div class="admin-detail-top">
                     <div>
-                      <p class="account-kicker">Flujo de trabajo</p>
-                      <h4>Diagrama de Gantt</h4>
+                      <p class="account-kicker" id="detail-client">Cliente</p>
+                      <p class="profile-email" id="detail-date"></p>
                     </div>
+                    <label class="currency-control" for="admin-request-status">
+                      <span>Estado de la solicitud</span>
+                      <select id="admin-request-status">
+                        <option value="pendiente">Pendiente</option>
+                        <option value="en proceso">En proceso</option>
+                        <option value="entregada">Entregada</option>
+                      </select>
+                    </label>
                   </div>
 
-                  <form class="account-form task-form" id="task-form" novalidate>
-                    <div class="task-fields">
-                      <div class="task-field-wide">
-                        <label for="task-title">Tarea o etapa</label>
-                        <input id="task-title" name="title" type="text" maxlength="80" placeholder="Ej. Bocetos iniciales" required />
-                      </div>
-                      <div>
-                        <label for="task-start">Fecha de inicio</label>
-                        <input id="task-start" name="start" type="date" required />
-                      </div>
-                      <div>
-                        <label for="task-end">Fecha de fin</label>
-                        <input id="task-end" name="end" type="date" required />
-                      </div>
-                      <div>
-                        <label for="task-status">Estado</label>
-                        <select id="task-status" name="status">
-                          <option value="pendiente">Pendiente</option>
-                          <option value="en curso">En curso</option>
-                          <option value="completada">Completada</option>
-                        </select>
-                      </div>
-                      <div>
-                        <label for="task-progress">Avance %</label>
-                        <input id="task-progress" name="progress" type="number" min="0" max="100" step="5" value="0" />
-                      </div>
-                    </div>
-                    <div class="task-form-actions">
-                      <button class="button btn-wine-ref is-rounded" id="task-submit" type="submit">Agregar tarea</button>
-                      <button class="button is-small account-outline-button" id="task-cancel" type="button" hidden>Cancelar</button>
-                      <button class="button is-small account-outline-button" id="task-delete" type="button" hidden>Eliminar</button>
-                    </div>
-                    <small id="task-form-hint">Cada tarea que agregues aparece en el Gantt y el cliente la verá como un avance.</small>
-                  </form>
+                  <div class="admin-detail-info">
+                    <p id="detail-description"></p>
+                    <strong id="detail-summary"></strong>
+                  </div>
 
-                  <div class="gantt" id="admin-gantt"></div>
-                  <p class="demo-pricing-note" id="admin-tasks-empty" hidden>Todavía no hay tareas. Crea la primera para empezar el flujo de trabajo.</p>
+                  <div class="admin-tasks">
+                    <div class="account-section-heading">
+                      <div>
+                        <p class="account-kicker">Flujo de trabajo</p>
+                        <h4>Diagrama de Gantt</h4>
+                      </div>
+                    </div>
+
+                    <form class="account-form task-form" id="task-form" novalidate>
+                      <div class="task-fields">
+                        <div class="task-field-wide">
+                          <label for="task-title">Tarea o etapa</label>
+                          <input id="task-title" name="title" type="text" maxlength="80" placeholder="Ej. Bocetos iniciales" required />
+                        </div>
+                        <div>
+                          <label for="task-start">Fecha de inicio</label>
+                          <input id="task-start" name="start" type="date" required />
+                        </div>
+                        <div>
+                          <label for="task-end">Fecha de fin</label>
+                          <input id="task-end" name="end" type="date" required />
+                        </div>
+                        <div>
+                          <label for="task-status">Estado</label>
+                          <select id="task-status" name="status">
+                            <option value="pendiente">Pendiente</option>
+                            <option value="en curso">En curso</option>
+                            <option value="completada">Completada</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label for="task-progress">Avance %</label>
+                          <input id="task-progress" name="progress" type="number" min="0" max="100" step="5" value="0" />
+                        </div>
+                      </div>
+                      <div class="task-form-actions">
+                        <button class="button btn-wine-ref is-rounded" id="task-submit" type="submit">Agregar tarea</button>
+                        <button class="button is-small admin-outline-button" id="task-cancel" type="button" hidden>Cancelar</button>
+                        <button class="button is-small admin-outline-button" id="task-delete" type="button" hidden>Eliminar</button>
+                      </div>
+                      <small id="task-form-hint">Cada tarea que agregues aparece en el Gantt y el cliente la verá como un avance.</small>
+                    </form>
+
+                    <div class="gantt" id="admin-gantt"></div>
+                    <p class="admin-note" id="admin-tasks-empty" hidden>Todavía no hay tareas. Crea la primera para empezar el flujo de trabajo.</p>
+                  </div>
                 </div>
               </div>
             </div>
