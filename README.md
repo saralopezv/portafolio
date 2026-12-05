@@ -20,13 +20,17 @@ Diseñar e implementar un avance funcional y operativo del portafolio profesiona
 | Registro e inicio de sesión (tabla `users`) | Implementada; requiere aplicar el SQL de la sección de configuración | Página `cuenta.html`. |
 | Enviar solicitud asociada a la cuenta | Implementada; requiere probar con las credenciales del proyecto | Un `INSERT` en `public.requests` con `user_id`. |
 | Ver historial de solicitudes | Implementada | Pestaña «Mis solicitudes» del panel. |
+| Roles `admin` / `user` asignados en la base de datos | Implementada | Columna `rol` de `public.users`; enrutado en `js/account.js`. |
+| Panel admin: bandeja de solicitudes de todos los usuarios | Implementada | Vista admin de `cuenta.html`. |
+| Diagrama de Gantt editable por el admin | Implementada | Tabla `public.tasks`; crear, editar y eliminar tareas. |
+| Vista de avances (Gantt en solo lectura) para el usuario | Implementada | Botón «Ver avances» en «Mis solicitudes». |
 
 ## ⚙️ Instrucciones de Instalación y Ejecución
 
 El sitio usa HTML, CSS y JavaScript sin proceso de compilación. Para probar la integración de Supabase, sí debes servirlo por HTTP local (no abrir los HTML con doble clic).
 
 1. Clona este repositorio y entra a su carpeta.
-2. En Supabase (SQL Editor) ejecuta el SQL de la sección **Configuración MVP de Supabase** para agregar las columnas `email`/`pass` y los permisos de lectura/escritura.
+2. En Supabase (SQL Editor) ejecuta el SQL de la sección **Configuración MVP de Supabase** (reconstrucción de tablas) y luego el de **Roles y tareas (Gantt)**.
 3. Completa `js/supabase-config.js` con la **Project URL** y la **Publishable/anon key** del proyecto Supabase. Esta clave es pública para el navegador; nunca uses `service_role` aquí.
 4. Ejecuta un servidor local, por ejemplo:
    ```bash
@@ -42,8 +46,8 @@ El sitio usa HTML, CSS y JavaScript sin proceso de compilación. Para probar la 
 *   **`/css`:** `styles.css` centraliza la identidad visual y las variables de color y tipografía.
 *   **`/js/main.js`:** Navegación móvil, modales, filtros, búsqueda, paginación y animaciones.
 *   **`/js/supabase-config.js`:** Project URL y Publishable/anon key pública que usa el navegador. No guardar aquí una `service_role` key.
-*   **`/js/account.js`:** Registro e inicio de sesión comparando `email`/`pass` en `public.users`, sesión en `localStorage`, cálculo de estimado, `INSERT` de solicitudes con `user_id` y `SELECT` del historial propio.
-*   **Supabase:** `public.users` guarda las cuentas (`full_name`, `email`, `phone`, `pass`) y `public.requests` guarda las solicitudes asociadas mediante `user_id`. No se usa Supabase Auth ni confirmación de correo.
+*   **`/js/account.js`:** Registro e inicio de sesión comparando `email`/`pass` en `public.users`, sesión y rol en `localStorage`, enrutado admin/usuario, cálculo de estimado, `INSERT`/`SELECT` de solicitudes, CRUD de tareas (`public.tasks`) y renderizado del diagrama de Gantt.
+*   **Supabase:** `public.users` guarda las cuentas (`full_name`, `email`, `phone`, `pass`, `rol`), `public.requests` guarda las solicitudes asociadas mediante `user_id` y `public.tasks` guarda las etapas del Gantt de cada solicitud. No se usa Supabase Auth ni confirmación de correo.
 *   **Diseño (Figma):** Design System, Atomic Design y pantallas del portafolio.
 
 ## 🔌 Configuración MVP de Supabase
@@ -100,6 +104,66 @@ create policy "requests can be read and created"
 ```
 
 > Aviso: la contraseña se guarda y se compara **en texto plano** y cualquiera con la clave pública podría leer las tablas. Es un MVP didáctico sin medidas de seguridad, como se pidió; no uses datos reales sensibles.
+
+### SQL de ajuste: roles y tareas (Gantt)
+
+```sql
+-- 1) rol en los usuarios: 'user' por defecto, 'admin' se asigna a mano
+alter table public.users
+  add column if not exists rol text not null default 'user';
+
+alter table public.users drop constraint if exists users_rol_check;
+alter table public.users
+  add constraint users_rol_check check (rol in ('user', 'admin'));
+
+-- 2) relación solicitud → usuario (permite mostrar quién envió cada solicitud)
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.requests'::regclass and contype = 'f'
+  ) then
+    alter table public.requests
+      add constraint requests_user_id_fkey
+      foreign key (user_id) references public.users(id) on delete set null;
+  end if;
+end $$;
+
+-- 3) tareas/avances: cada fila es un bloque del diagrama de Gantt
+create table if not exists public.tasks (
+  id uuid primary key default gen_random_uuid(),
+  request_id uuid not null references public.requests(id) on delete cascade,
+  title text not null,
+  start_date date not null,
+  end_date date not null,
+  status text not null default 'pendiente',   -- pendiente | en curso | completada
+  progress integer not null default 0,        -- 0 a 100
+  order_index integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint tasks_progress_check check (progress between 0 and 100),
+  constraint tasks_dates_check check (end_date >= start_date)
+);
+
+create index if not exists tasks_request_id_idx on public.tasks(request_id);
+
+-- 4) permisos del navegador (MVP sin seguridad)
+grant usage on schema public to anon;
+grant select, insert, update, delete on public.tasks to anon;
+grant update on public.requests to anon;   -- el admin cambia el estado
+
+alter table public.tasks enable row level security;
+drop policy if exists "tasks can be read and created" on public.tasks;
+create policy "tasks can be read and created"
+  on public.tasks for all to anon using (true) with check (true);
+
+-- 5) ASIGNACIÓN MANUAL DEL ROL (cambia el correo por el tuyo)
+update public.users
+set rol = 'admin'
+where email = 'TU_CORREO@gmail.com';
+```
+
+Con esto: el correo del paso 5 entra al panel de administración (bandeja + Gantt editable) y el resto de las cuentas ven su panel normal con el botón «Ver avances».
 
 ## 📈 Próximos pasos (Momento 3)
 * Terminar la inyección de contenido real (imágenes) en las tarjetas.

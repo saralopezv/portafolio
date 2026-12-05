@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const notice = document.getElementById('account-notice');
   const authPanel = document.getElementById('auth-panel');
   const dashboard = document.getElementById('account-dashboard');
+  const adminDashboard = document.getElementById('admin-dashboard');
 
   const loginForm = document.getElementById('login-form');
   const signupForm = document.getElementById('signup-form');
@@ -24,7 +25,31 @@ document.addEventListener('DOMContentLoaded', () => {
   const tabNew = document.getElementById('dash-tab-new');
   const tabList = document.getElementById('dash-tab-list');
 
+  const listHeading = document.getElementById('list-heading');
+  const progressView = document.getElementById('progress-view');
+  const userGantt = document.getElementById('user-gantt');
+  const userGanttEmpty = document.getElementById('user-gantt-empty');
+
+  const adminRequestList = document.getElementById('admin-request-list');
+  const adminEmpty = document.getElementById('admin-empty');
+  const adminListView = document.getElementById('admin-list-view');
+  const adminDetail = document.getElementById('admin-detail');
+  const adminGantt = document.getElementById('admin-gantt');
+  const adminTasksEmpty = document.getElementById('admin-tasks-empty');
+  const adminStatusSelect = document.getElementById('admin-request-status');
+  const taskForm = document.getElementById('task-form');
+  const taskSubmit = document.getElementById('task-submit');
+  const taskCancel = document.getElementById('task-cancel');
+  const taskDelete = document.getElementById('task-delete');
+  const taskHint = document.getElementById('task-form-hint');
+  const taskTitle = document.getElementById('task-title');
+  const taskStart = document.getElementById('task-start');
+  const taskEnd = document.getElementById('task-end');
+  const taskStatus = document.getElementById('task-status');
+  const taskProgress = document.getElementById('task-progress');
+
   const SESSION_KEY = 'fresi-session';
+  const TASK_HINT_DEFAULT = 'Cada tarea que agregues aparece en el Gantt y el cliente la verá como un avance.';
 
   // Precios provisionales de demostración. Edita estos valores con las tarifas reales.
   const servicePrices = [
@@ -38,6 +63,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let supabaseClient = null;
   let session = null;
+
+  // Estado de la vista admin y del Gantt.
+  let activeRequest = null;
+  let adminTasks = [];
+  let editingTaskId = null;
+  let currentUserRequests = [];
 
   function setNotice(message, type = 'info') {
     if (!notice) return;
@@ -54,6 +85,57 @@ document.addEventListener('DOMContentLoaded', () => {
     }).format(Number(amount) || 0);
   }
 
+  const fullDateFormatter = new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeStyle: 'short' });
+  const shortDateFormatter = new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'short' });
+
+  function formatDate(value) {
+    const date = value ? new Date(value) : null;
+    return date && !Number.isNaN(date.getTime()) ? fullDateFormatter.format(date) : 'Sin fecha';
+  }
+
+  function formatShortDate(value) {
+    const date = value instanceof Date ? value : parseDateOnly(value);
+    return date && !Number.isNaN(date.getTime()) ? shortDateFormatter.format(date) : '';
+  }
+
+  function parseDateOnly(value) {
+    const [year, month, day] = String(value || '').split('-').map(Number);
+    if (!year || !month || !day) return null;
+    return new Date(year, month - 1, day);
+  }
+
+  function addDays(date, amount) {
+    const next = new Date(date);
+    next.setDate(next.getDate() + amount);
+    return next;
+  }
+
+  function daysBetween(from, to) {
+    return Math.round((to.getTime() - from.getTime()) / 86400000);
+  }
+
+  function clampPercent(value) {
+    return Math.min(100, Math.max(0, Number.parseInt(value, 10) || 0));
+  }
+
+  function statusSlug(status) {
+    const value = String(status || 'pendiente').toLowerCase();
+    if (value.includes('curso')) return 'en-curso';
+    if (value.includes('complet') || value.includes('entreg')) return 'completada';
+    return 'pendiente';
+  }
+
+  function summaryText(row) {
+    const services = Array.isArray(row.selected_services) ? row.selected_services : [];
+    const names = services.map((service) => `${service.name} ×${service.quantity}`).join(' · ');
+    return `${names || 'Servicios'} · ${formatMoney(row.estimated_total, row.currency || 'COP')}`;
+  }
+
+  function normalizeUser(value) {
+    if (Array.isArray(value)) return value[0] || null;
+    return value && typeof value === 'object' ? value : null;
+  }
+
   /* ---------------- Sesión local (sin Auth de Supabase) ---------------- */
 
   function readSession() {
@@ -66,7 +148,12 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function writeSession(user) {
-    session = { id: user.id, full_name: user.full_name || '', email: user.email || '' };
+    session = {
+      id: user.id,
+      full_name: user.full_name || '',
+      email: user.email || '',
+      rol: user.rol === 'admin' ? 'admin' : 'user'
+    };
     localStorage.setItem(SESSION_KEY, JSON.stringify(session));
   }
 
@@ -75,19 +162,63 @@ document.addEventListener('DOMContentLoaded', () => {
     localStorage.removeItem(SESSION_KEY);
   }
 
+  async function refreshRol() {
+    if (!supabaseClient || !session?.id) return;
+    try {
+      const { data } = await supabaseClient
+        .from('users')
+        .select('rol, full_name, email')
+        .eq('id', session.id)
+        .limit(1);
+      const row = Array.isArray(data) ? data[0] : data;
+      if (row) {
+        session = {
+          ...session,
+          rol: row.rol === 'admin' ? 'admin' : 'user',
+          full_name: row.full_name || session.full_name,
+          email: row.email || session.email
+        };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      }
+    } catch (error) {
+      console.warn('No se pudo refrescar el rol:', error);
+    }
+  }
+
   function showAuth() {
     if (authPanel) authPanel.hidden = false;
     if (dashboard) dashboard.hidden = true;
+    if (adminDashboard) adminDashboard.hidden = true;
   }
 
   function showDashboard() {
     if (authPanel) authPanel.hidden = true;
     if (dashboard) dashboard.hidden = false;
+    if (adminDashboard) adminDashboard.hidden = true;
     const greeting = document.getElementById('dashboard-greeting');
     const emailLine = document.getElementById('dashboard-email');
     if (greeting) greeting.textContent = `Hola, ${session?.full_name || 'de nuevo'}`;
     if (emailLine) emailLine.textContent = session?.email || '';
     switchDashboardTab('new');
+  }
+
+  function showAdmin() {
+    if (authPanel) authPanel.hidden = true;
+    if (dashboard) dashboard.hidden = true;
+    if (adminDashboard) adminDashboard.hidden = false;
+    const greeting = document.getElementById('admin-greeting');
+    const emailLine = document.getElementById('admin-email');
+    if (greeting) greeting.textContent = `Hola, ${session?.full_name || 'admin'}`;
+    if (emailLine) emailLine.textContent = session?.email || '';
+    loadAdminRequests();
+  }
+
+  function routeSession() {
+    if (session?.rol === 'admin') {
+      showAdmin();
+    } else {
+      showDashboard();
+    }
   }
 
   /* ---------------- Servicios y estimado ---------------- */
@@ -223,7 +354,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // SELECT sobre public.users filtrando por correo: la contraseña se compara en este navegador.
     const { data, error } = await supabaseClient
       .from('users')
-      .select('id, full_name, email, pass')
+      .select('id, full_name, email, pass, rol')
       .eq('email', email)
       .limit(1);
 
@@ -231,7 +362,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (error) {
       console.error('Login select failed:', error);
-      setNotice('No se pudo consultar la tabla users. Revisa la conexión, las columnas email/pass y los permisos de SELECT.', 'error');
+      setNotice('No se pudo consultar la tabla users. Revisa la conexión, las columnas email/pass/rol y los permisos de SELECT.', 'error');
       return;
     }
 
@@ -247,7 +378,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     writeSession(user);
     setNotice('');
-    showDashboard();
+    routeSession();
   }
 
   async function handleSignup(event) {
@@ -304,6 +435,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // INSERT de la cuenta. La contraseña queda tal cual en la columna pass (MVP sin cifrado).
+    // El rol nace como 'user' por defecto en la base de datos.
     const { data: created, error: insertError } = await supabaseClient
       .from('users')
       .insert({
@@ -312,7 +444,7 @@ document.addEventListener('DOMContentLoaded', () => {
         phone: phone || null,
         pass: password
       })
-      .select('id, full_name, email')
+      .select('id, full_name, email, rol')
       .limit(1);
 
     signupSubmit.disabled = false;
@@ -322,7 +454,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (insertError.code === '23505') {
         setNotice('Ese correo ya tiene una cuenta. Inicia sesión en su lugar.', 'error');
       } else {
-        setNotice('No se pudo crear la cuenta. Revisa que existan las columnas full_name, email, phone y pass en public.users.', 'error');
+        setNotice('No se pudo crear la cuenta. Revisa que existan las columnas full_name, email, phone, pass y rol en public.users.', 'error');
       }
       return;
     }
@@ -336,17 +468,134 @@ document.addEventListener('DOMContentLoaded', () => {
 
     writeSession(user);
     setNotice('');
-    showDashboard();
+    routeSession();
   }
 
   function handleLogout() {
     clearSession();
+    activeRequest = null;
+    adminTasks = [];
+    if (adminDetail) adminDetail.hidden = true;
+    if (adminListView) adminListView.hidden = false;
+    resetTaskForm();
     switchAuthTab('login');
     showAuth();
     setNotice('Sesión cerrada.', 'success');
   }
 
-  /* ---------------- Solicitudes ---------------- */
+  /* ---------------- Diagrama de Gantt ---------------- */
+
+  function renderGantt(container, tasks, { editable = false, onPick = null } = {}) {
+    if (!container) return;
+    container.replaceChildren();
+
+    const parsed = (tasks || [])
+      .map((task) => ({ ...task, startDate: parseDateOnly(task.start_date), endDate: parseDateOnly(task.end_date) }))
+      .filter((task) => task.startDate && task.endDate)
+      .sort((a, b) => a.startDate - b.startDate || a.endDate - b.endDate || (a.order_index || 0) - (b.order_index || 0));
+
+    if (!parsed.length) return;
+
+    const minDate = new Date(Math.min(...parsed.map((task) => task.startDate.getTime())));
+    const maxDate = new Date(Math.max(...parsed.map((task) => task.endDate.getTime())));
+    const totalDays = daysBetween(minDate, maxDate) + 1;
+
+    const scroll = document.createElement('div');
+    scroll.className = 'gantt-scroll';
+    const grid = document.createElement('div');
+    grid.className = 'gantt-grid';
+    grid.style.setProperty('--gantt-days', String(totalDays));
+
+    // Escala de fechas.
+    const header = document.createElement('div');
+    header.className = 'gantt-row gantt-header';
+    const headLabel = document.createElement('div');
+    headLabel.className = 'gantt-label-col';
+    headLabel.textContent = 'Tarea';
+    headLabel.style.gridColumn = '1';
+    header.appendChild(headLabel);
+    for (let index = 0; index < totalDays; index += 1) {
+      const cell = document.createElement('div');
+      cell.className = 'gantt-cell';
+      cell.style.gridColumn = String(index + 2);
+      const day = addDays(minDate, index);
+      if (index === 0 || day.getDate() === 1) {
+        cell.textContent = day.toLocaleDateString('es-CO', { month: 'short' }).replace('.', '');
+      } else if (totalDays <= 21) {
+        cell.textContent = String(day.getDate());
+      }
+      header.appendChild(cell);
+    }
+    grid.appendChild(header);
+
+    parsed.forEach((task) => {
+      const row = document.createElement('div');
+      row.className = 'gantt-row';
+      const startIndex = daysBetween(minDate, task.startDate);
+      const endIndex = daysBetween(minDate, task.endDate);
+      const progress = clampPercent(task.progress);
+
+      const label = document.createElement('div');
+      label.className = 'gantt-label-col';
+      label.style.gridColumn = '1';
+      const title = document.createElement('strong');
+      title.textContent = task.title || 'Tarea';
+      const meta = document.createElement('span');
+      meta.className = 'gantt-meta';
+      const chip = document.createElement('span');
+      chip.className = 'request-status';
+      chip.textContent = task.status || 'pendiente';
+      const percent = document.createElement('span');
+      percent.textContent = `${progress}%`;
+      meta.append(chip, percent);
+      const dates = document.createElement('span');
+      dates.className = 'gantt-dates';
+      dates.textContent = `${formatShortDate(task.startDate)} → ${formatShortDate(task.endDate)}`;
+      label.append(title, meta, dates);
+      row.appendChild(label);
+
+      for (let index = 0; index < totalDays; index += 1) {
+        const cell = document.createElement('div');
+        cell.className = 'gantt-cell';
+        cell.style.gridColumn = String(index + 2);
+        row.appendChild(cell);
+      }
+
+      const bar = document.createElement('div');
+      bar.className = `gantt-bar gantt-${statusSlug(task.status)}`;
+      bar.style.gridColumn = `${startIndex + 2} / ${endIndex + 3}`;
+      const fill = document.createElement('span');
+      fill.className = 'gantt-fill';
+      fill.style.width = `${progress}%`;
+      const barLabel = document.createElement('span');
+      barLabel.className = 'gantt-bar-label';
+      barLabel.textContent = `${progress}%`;
+      bar.append(fill, barLabel);
+      row.appendChild(bar);
+
+      if (editable && typeof onPick === 'function') {
+        row.classList.add('is-pickable');
+        row.tabIndex = 0;
+        row.setAttribute('role', 'button');
+        row.setAttribute('aria-label', `Editar la tarea ${task.title || ''}`);
+        row.addEventListener('click', () => onPick(task));
+        row.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            onPick(task);
+          }
+        });
+        if (editingTaskId && editingTaskId === task.id) row.classList.add('is-editing');
+      }
+
+      grid.appendChild(row);
+    });
+
+    scroll.appendChild(grid);
+    container.appendChild(scroll);
+  }
+
+  /* ---------------- Solicitudes del usuario ---------------- */
 
   async function handleSubmitRequest(event) {
     event.preventDefault();
@@ -404,26 +653,22 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderRequests(rows) {
+    currentUserRequests = Array.isArray(rows) ? rows : [];
     if (!requestList) return;
     requestList.replaceChildren();
 
-    const empty = Array.isArray(rows) && rows.length === 0;
+    const empty = currentUserRequests.length === 0;
     if (requestsEmpty) requestsEmpty.hidden = !empty;
     if (empty) return;
 
-    const dateFormatter = new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeStyle: 'short' });
-
-    (rows || []).forEach((row) => {
+    currentUserRequests.forEach((row) => {
       const item = document.createElement('article');
       item.className = 'request-history-item';
 
       const heading = document.createElement('div');
       heading.className = 'request-history-heading';
       const date = document.createElement('span');
-      const createdAt = row.created_at ? new Date(row.created_at) : null;
-      date.textContent = createdAt && !Number.isNaN(createdAt.getTime())
-        ? dateFormatter.format(createdAt)
-        : 'Sin fecha';
+      date.textContent = formatDate(row.created_at);
       const status = document.createElement('span');
       status.className = 'request-status';
       status.textContent = row.status || 'pendiente';
@@ -433,11 +678,18 @@ document.addEventListener('DOMContentLoaded', () => {
       description.textContent = row.description || '';
 
       const summary = document.createElement('strong');
-      const services = Array.isArray(row.selected_services) ? row.selected_services : [];
-      const names = services.map((service) => `${service.name} ×${service.quantity}`).join(' · ');
-      summary.textContent = `${names || 'Servicios'} · ${formatMoney(row.estimated_total, row.currency || 'COP')}`;
+      summary.textContent = summaryText(row);
 
-      item.append(heading, description, summary);
+      const actions = document.createElement('div');
+      actions.className = 'request-item-actions';
+      const progressButton = document.createElement('button');
+      progressButton.type = 'button';
+      progressButton.className = 'button is-small account-outline-button';
+      progressButton.textContent = 'Ver avances';
+      progressButton.addEventListener('click', () => openProgress(row));
+      actions.appendChild(progressButton);
+
+      item.append(heading, description, summary, actions);
       requestList.appendChild(item);
     });
   }
@@ -445,7 +697,13 @@ document.addEventListener('DOMContentLoaded', () => {
   async function loadRequests() {
     if (!supabaseClient || !session?.id) return;
 
-    if (requestList) requestList.replaceChildren();
+    // Volver a la lista siempre que se recargue el historial.
+    if (progressView) progressView.hidden = true;
+    if (listHeading) listHeading.hidden = false;
+    if (requestList) {
+      requestList.hidden = false;
+      requestList.replaceChildren();
+    }
     if (requestsEmpty) requestsEmpty.hidden = true;
     setNotice('Cargando tus solicitudes…');
 
@@ -463,6 +721,296 @@ document.addEventListener('DOMContentLoaded', () => {
 
     setNotice('');
     renderRequests(data);
+  }
+
+  async function openProgress(row) {
+    if (!supabaseClient) return;
+
+    if (listHeading) listHeading.hidden = true;
+    if (requestList) requestList.hidden = true;
+    if (requestsEmpty) requestsEmpty.hidden = true;
+    if (progressView) progressView.hidden = false;
+
+    const title = document.getElementById('progress-title');
+    const date = document.getElementById('progress-date');
+    const status = document.getElementById('progress-status');
+    const description = document.getElementById('progress-description');
+    const summary = document.getElementById('progress-summary');
+    if (title) title.textContent = 'Tu solicitud';
+    if (date) date.textContent = `Enviada el ${formatDate(row.created_at)}`;
+    if (status) status.textContent = row.status || 'pendiente';
+    if (description) description.textContent = row.description || '';
+    if (summary) summary.textContent = summaryText(row);
+
+    if (userGantt) userGantt.replaceChildren();
+    if (userGanttEmpty) userGanttEmpty.hidden = true;
+    setNotice('Cargando avances…');
+
+    const { data, error } = await supabaseClient
+      .from('tasks')
+      .select('*')
+      .eq('request_id', row.id)
+      .order('start_date', { ascending: true });
+
+    if (error) {
+      console.error('Tasks select failed:', error);
+      setNotice('No se pudo cargar el flujo de trabajo. Revisa la tabla tasks y sus permisos.', 'error');
+      return;
+    }
+
+    setNotice('');
+    if (!data || data.length === 0) {
+      if (userGanttEmpty) userGanttEmpty.hidden = false;
+      return;
+    }
+    renderGantt(userGantt, data, { editable: false });
+  }
+
+  /* ---------------- Vista de administración ---------------- */
+
+  async function loadAdminRequests() {
+    if (!supabaseClient) return;
+
+    if (adminRequestList) adminRequestList.replaceChildren();
+    if (adminEmpty) adminEmpty.hidden = true;
+    setNotice('Cargando solicitudes…');
+
+    // El join con users funciona por la FK requests.user_id → users.id.
+    const { data, error } = await supabaseClient
+      .from('requests')
+      .select('id, status, created_at, description, selected_services, currency, estimated_total, user_id, users(full_name, email)')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('Admin requests select failed:', error);
+      setNotice('No se pudo leer las solicitudes. Revisa la relación user_id → users (FK) y los permisos de SELECT.', 'error');
+      return;
+    }
+
+    setNotice('');
+    renderAdminRequests(data || []);
+  }
+
+  function renderAdminRequests(rows) {
+    if (!adminRequestList) return;
+    adminRequestList.replaceChildren();
+    if (adminEmpty) adminEmpty.hidden = rows.length > 0;
+
+    rows.forEach((row) => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'admin-request-item';
+
+      const meta = document.createElement('div');
+      meta.className = 'admin-request-meta';
+      const who = document.createElement('strong');
+      const userInfo = normalizeUser(row.users);
+      who.textContent = userInfo?.full_name || 'Cliente';
+      const when = document.createElement('span');
+      when.textContent = formatDate(row.created_at);
+      meta.append(who, when);
+
+      const email = document.createElement('span');
+      email.className = 'profile-email';
+      email.textContent = userInfo?.email || '';
+
+      const description = document.createElement('p');
+      description.textContent = row.description || '';
+
+      const footer = document.createElement('div');
+      footer.className = 'admin-request-meta';
+      const status = document.createElement('span');
+      status.className = 'request-status';
+      status.textContent = row.status || 'pendiente';
+      const summary = document.createElement('span');
+      summary.className = 'admin-request-total';
+      summary.textContent = formatMoney(row.estimated_total, row.currency || 'COP');
+      footer.append(status, summary);
+
+      item.append(meta, email, description, footer);
+      item.addEventListener('click', () => openAdminRequest(row));
+      adminRequestList.appendChild(item);
+    });
+  }
+
+  async function openAdminRequest(row) {
+    activeRequest = row;
+    const userInfo = normalizeUser(row.users);
+    const client = document.getElementById('detail-client');
+    const description = document.getElementById('detail-description');
+    const summary = document.getElementById('detail-summary');
+    const date = document.getElementById('detail-date');
+    if (client) client.textContent = userInfo ? `${userInfo.full_name} · ${userInfo.email}` : 'Cliente';
+    if (description) description.textContent = row.description || '';
+    if (summary) summary.textContent = summaryText(row);
+    if (date) date.textContent = `Enviada el ${formatDate(row.created_at)}`;
+    if (adminStatusSelect) {
+      const allowed = ['pendiente', 'en proceso', 'entregada'];
+      adminStatusSelect.value = allowed.includes(row.status) ? row.status : 'pendiente';
+    }
+
+    if (adminListView) adminListView.hidden = true;
+    if (adminDetail) adminDetail.hidden = false;
+    adminTasks = [];
+    resetTaskForm();
+    await loadAdminTasks();
+  }
+
+  function closeAdminDetail() {
+    activeRequest = null;
+    adminTasks = [];
+    resetTaskForm();
+    if (adminDetail) adminDetail.hidden = true;
+    if (adminListView) adminListView.hidden = false;
+    loadAdminRequests();
+  }
+
+  async function loadAdminTasks() {
+    if (!supabaseClient || !activeRequest) return;
+
+    if (adminGantt) adminGantt.replaceChildren();
+    if (adminTasksEmpty) adminTasksEmpty.hidden = true;
+    setNotice('Cargando el flujo de trabajo…');
+
+    const { data, error } = await supabaseClient
+      .from('tasks')
+      .select('*')
+      .eq('request_id', activeRequest.id)
+      .order('order_index', { ascending: true })
+      .order('start_date', { ascending: true });
+
+    if (error) {
+      console.error('Admin tasks select failed:', error);
+      setNotice('No se pudo leer la tabla tasks. Revisa la tabla y sus permisos.', 'error');
+      return;
+    }
+
+    setNotice('');
+    adminTasks = data || [];
+    if (adminTasksEmpty) adminTasksEmpty.hidden = adminTasks.length > 0;
+    renderGantt(adminGantt, adminTasks, { editable: true, onPick: loadTaskIntoForm });
+  }
+
+  function loadTaskIntoForm(task) {
+    editingTaskId = task.id;
+    if (taskTitle) taskTitle.value = task.title || '';
+    if (taskStart) taskStart.value = task.start_date || '';
+    if (taskEnd) taskEnd.value = task.end_date || '';
+    if (taskStatus) taskStatus.value = task.status || 'pendiente';
+    if (taskProgress) taskProgress.value = String(clampPercent(task.progress));
+    if (taskSubmit) taskSubmit.textContent = 'Guardar cambios';
+    if (taskCancel) taskCancel.hidden = false;
+    if (taskDelete) taskDelete.hidden = false;
+    if (taskHint) taskHint.textContent = `Editando «${task.title || 'tarea'}». Puedes guardar los cambios o eliminar la tarea.`;
+    renderGantt(adminGantt, adminTasks, { editable: true, onPick: loadTaskIntoForm });
+    taskTitle?.focus();
+  }
+
+  function resetTaskForm() {
+    editingTaskId = null;
+    taskForm?.reset();
+    if (taskSubmit) taskSubmit.textContent = 'Agregar tarea';
+    if (taskCancel) taskCancel.hidden = true;
+    if (taskDelete) taskDelete.hidden = true;
+    if (taskHint) taskHint.textContent = TASK_HINT_DEFAULT;
+    if (adminGantt && activeRequest) {
+      renderGantt(adminGantt, adminTasks, { editable: true, onPick: loadTaskIntoForm });
+    }
+  }
+
+  async function handleTaskSubmit(event) {
+    event.preventDefault();
+    if (!supabaseClient || !activeRequest) return;
+
+    const title = String(taskTitle?.value || '').trim();
+    const startDate = String(taskStart?.value || '');
+    const endDate = String(taskEnd?.value || '');
+    const status = String(taskStatus?.value || 'pendiente');
+    const progress = status === 'completada' ? 100 : clampPercent(taskProgress?.value);
+
+    if (title.length < 1 || title.length > 80) {
+      setNotice('Escribe un nombre de tarea de 1 a 80 caracteres.', 'error');
+      return;
+    }
+    if (!startDate || !endDate) {
+      setNotice('Selecciona las fechas de inicio y de fin.', 'error');
+      return;
+    }
+    if (endDate < startDate) {
+      setNotice('La fecha de fin no puede ser anterior a la de inicio.', 'error');
+      return;
+    }
+
+    const payload = {
+      title,
+      start_date: startDate,
+      end_date: endDate,
+      status,
+      progress,
+      updated_at: new Date().toISOString()
+    };
+
+    taskSubmit.disabled = true;
+    setNotice(editingTaskId ? 'Guardando cambios…' : 'Agregando tarea…');
+
+    const { error } = editingTaskId
+      ? await supabaseClient.from('tasks').update(payload).eq('id', editingTaskId)
+      : await supabaseClient.from('tasks').insert({
+          ...payload,
+          request_id: activeRequest.id,
+          order_index: adminTasks.reduce((max, task) => Math.max(max, Number(task.order_index) || 0), -1) + 1
+        });
+
+    taskSubmit.disabled = false;
+
+    if (error) {
+      console.error('Task save failed:', error);
+      setNotice('No se pudo guardar la tarea. Revisa la tabla tasks, sus columnas y permisos.', 'error');
+      return;
+    }
+
+    setNotice(editingTaskId ? 'Tarea actualizada.' : 'Tarea agregada.', 'success');
+    resetTaskForm();
+    await loadAdminTasks();
+    setNotice('');
+  }
+
+  async function handleTaskDelete() {
+    if (!supabaseClient || !editingTaskId) return;
+    const task = adminTasks.find((item) => item.id === editingTaskId);
+    const label = task ? `«${task.title}»` : 'esta tarea';
+    if (!window.confirm(`¿Eliminar ${label}? El cliente dejará de verla.`)) return;
+
+    const { error } = await supabaseClient.from('tasks').delete().eq('id', editingTaskId);
+    if (error) {
+      console.error('Task delete failed:', error);
+      setNotice('No se pudo eliminar la tarea. Revisa los permisos de DELETE en la tabla tasks.', 'error');
+      return;
+    }
+
+    setNotice('Tarea eliminada.', 'success');
+    resetTaskForm();
+    await loadAdminTasks();
+    setNotice('');
+  }
+
+  async function handleRequestStatusChange() {
+    if (!supabaseClient || !activeRequest || !adminStatusSelect) return;
+    const status = adminStatusSelect.value;
+
+    const { error } = await supabaseClient
+      .from('requests')
+      .update({ status })
+      .eq('id', activeRequest.id);
+
+    if (error) {
+      console.error('Request status update failed:', error);
+      setNotice('No se pudo actualizar el estado. Revisa los permisos de UPDATE en la tabla requests.', 'error');
+      return;
+    }
+
+    activeRequest.status = status;
+    setNotice('Estado de la solicitud actualizado.', 'success');
   }
 
   /* ---------------- Arranque ---------------- */
@@ -483,13 +1031,23 @@ document.addEventListener('DOMContentLoaded', () => {
     if (successPanel) successPanel.hidden = true;
     switchDashboardTab('list');
   });
+  document.getElementById('back-to-list')?.addEventListener('click', loadRequests);
   requestForm?.addEventListener('submit', handleSubmitRequest);
+
+  document.getElementById('admin-logout')?.addEventListener('click', handleLogout);
+  document.getElementById('admin-refresh')?.addEventListener('click', loadAdminRequests);
+  document.getElementById('admin-back')?.addEventListener('click', closeAdminDetail);
+  adminStatusSelect?.addEventListener('change', handleRequestStatusChange);
+  taskForm?.addEventListener('submit', handleTaskSubmit);
+  taskCancel?.addEventListener('click', resetTaskForm);
+  taskDelete?.addEventListener('click', handleTaskDelete);
 
   if (!isConfigReady()) {
     if (configWarning) configWarning.hidden = false;
     if (loginSubmit) loginSubmit.disabled = true;
     if (signupSubmit) signupSubmit.disabled = true;
     if (submitButton) submitButton.disabled = true;
+    if (taskSubmit) taskSubmit.disabled = true;
     showAuth();
     return;
   }
@@ -498,7 +1056,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   session = readSession();
   if (session?.id) {
-    showDashboard();
+    // Refresca el rol guardado por si cambió en la base de datos.
+    refreshRol().finally(() => routeSession());
   } else {
     showAuth();
   }
