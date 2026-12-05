@@ -1323,6 +1323,9 @@ p:last-child {
   margin-bottom: 0;
 }
 
+/* Mantiene los marcos de imagen de Ilustraciones con la proporción original */
+.illustration-projects .portrait-carousel .carousel-visual { aspect-ratio: 16 / 10; }
+
 .block-label {
   display: flex;
   align-items: center;
