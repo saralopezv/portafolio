@@ -605,17 +605,21 @@ p:last-child {
 }
 
 .art-sketch-frame {
+  width: 100%;
   background-color: var(--blue);
   border: 1.5px solid var(--plum);
   border-radius: 4px;
-  padding: 0.5rem;
-  display: grid;
-  place-items: center;
+  padding: 0;
+  overflow: hidden;
 }
 
-.sketch-svg {
-  width: 80px;
-  height: 80px;
+.sketch-image {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  object-fit: contain;
+  border-radius: 2px;
 }
 
 .art-caption-mini {
