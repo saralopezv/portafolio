@@ -803,11 +803,10 @@ document.addEventListener('DOMContentLoaded', () => {
     ScrollTrigger.refresh();
   }
 
-  // --- LÓGICA OPERATIVA (FILTRO, BÚSQUEDA Y PAGINACIÓN) ---
+  // --- LÓGICA OPERATIVA (FILTRO Y BÚSQUEDA; GALERÍA CONTINUA) ---
   const filterBtns = document.querySelectorAll('#portfolio-filters .button');
   const searchInput = document.getElementById('portfolio-search');
   const projectBlocks = document.querySelectorAll('#portfolio-grid .project-block');
-  const btnLoadMore = document.getElementById('btn-load-more');
   
   if (filterBtns.length > 0 && projectBlocks.length > 0) {
     // 1. Filtro por categorías
@@ -869,35 +868,5 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    // 3. Paginación / Cargar más
-    if (btnLoadMore) {
-      // Ocultar algunos bloques inicialmente
-      let visibleBlocks = 2;
-      projectBlocks.forEach((block, index) => {
-        if (index >= visibleBlocks) {
-          block.style.display = 'none';
-        }
-      });
-      
-      btnLoadMore.addEventListener('click', () => {
-        visibleBlocks += 2;
-        projectBlocks.forEach((block, index) => {
-          if (index < visibleBlocks) {
-            const activeBtn = document.querySelector('#portfolio-filters .is-active');
-            const filterVal = activeBtn ? activeBtn.getAttribute('data-filter') : 'all';
-            const category = block.getAttribute('data-category');
-            
-            if (filterVal === 'all' || category === filterVal) {
-              block.style.display = 'block';
-            }
-          }
-        });
-        
-        if (visibleBlocks >= projectBlocks.length) {
-          btnLoadMore.parentElement.style.display = 'none';
-        }
-        ScrollTrigger.refresh();
-      });
-    }
   }
 });

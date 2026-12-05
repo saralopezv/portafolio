@@ -16,7 +16,7 @@ Diseñar e implementar un avance funcional y operativo del portafolio profesiona
 | :--- | :--- | :--- |
 | Explorar y filtrar proyectos | Implementada | Página `proyectos.html`. |
 | Buscar proyectos | Implementada | Buscador de la galería de proyectos. |
-| Cargar más proyectos | Implementada | Botón al final de la galería. |
+| Galería continua con animaciones de entrada | Implementada | Todos los bloques aparecen al recorrer `proyectos.html`. |
 | Registro e inicio de sesión (tabla `users`) | Implementada; requiere aplicar el SQL de la sección de configuración | Página `cuenta.html`. |
 | Enviar solicitud asociada a la cuenta | Implementada; requiere probar con las credenciales del proyecto | Un `INSERT` en `public.requests` con `user_id`. |
 | Ver historial de solicitudes | Implementada | Pestaña «Mis solicitudes» del panel. |
@@ -44,7 +44,7 @@ El sitio usa HTML, CSS y JavaScript sin proceso de compilación. Para probar la 
 
 *   **Raíz (`/`):** Contiene `index.html`, `sobre-mi.html`, `proyectos.html`, `servicios.html`, `cuenta.html` y `privacidad.html`.
 *   **`/css`:** `styles.css` centraliza la identidad visual y las variables de color y tipografía.
-*   **`/js/main.js`:** Navegación móvil, modales, filtros, búsqueda, paginación y animaciones.
+*   **`/js/main.js`:** Navegación móvil, modales, filtros, búsqueda y animaciones de la galería continua.
 *   **`/js/supabase-config.js`:** Project URL y Publishable/anon key pública que usa el navegador. No guardar aquí una `service_role` key.
 *   **`/js/account.js`:** Registro e inicio de sesión comparando `email`/`pass` en `public.users`, sesión y rol en `localStorage`, enrutado admin/usuario, cálculo de estimado, `INSERT`/`SELECT` de solicitudes, CRUD de tareas (`public.tasks`) y renderizado del diagrama de Gantt.
 *   **Supabase:** `public.users` guarda las cuentas (`full_name`, `email`, `phone`, `pass`, `rol`), `public.requests` guarda las solicitudes asociadas mediante `user_id` y `public.tasks` guarda las etapas del Gantt de cada solicitud. No se usa Supabase Auth ni confirmación de correo.

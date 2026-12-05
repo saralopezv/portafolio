@@ -2603,6 +2603,7 @@ body.is-admin-mode .account-content {
 }
 
 .modal-visual {
+  position: relative;
   height: 320px;
   background-color: var(--green);
   border-bottom: 2px solid var(--plum);
