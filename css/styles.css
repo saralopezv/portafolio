@@ -91,7 +91,42 @@
   --radius-sm: 8px;
   --radius-md: 16px;
   --radius-lg: 24px;
+
+  /* Scrollbar personalizado */
+  --scrollbar-thumb: var(--wine);
+  --scrollbar-thumb-hover: var(--plum);
+  --scrollbar-track: rgba(65, 35, 47, 0.08);
+  --scrollbar-size: 12px;
 }
+
+/* --------------------------------------------------------------------------
+   SCROLLBAR PERSONALIZADO (Firefox + WebKit/Chromium)
+   -------------------------------------------------------------------------- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+::-webkit-scrollbar {
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover { background-color: var(--scrollbar-thumb-hover); }
+::-webkit-scrollbar-thumb:active { background-color: var(--scrollbar-thumb-hover); }
+::-webkit-scrollbar-corner { background: transparent; }
 
 *, *::before, *::after {
   box-sizing: border-box;
@@ -1945,6 +1980,23 @@ body.is-admin-mode .admin-scope {
 }
 
 body.is-admin-mode .site-footer { border-top-color: rgba(254, 250, 225, 0.16); }
+
+/* Scrollbar en contextos oscuros */
+html:has(body.is-admin-mode),
+body.is-admin-mode,
+.admin-scope,
+.gantt.is-expanded {
+  --scrollbar-thumb: var(--yellow);
+  --scrollbar-thumb-hover: var(--cream);
+  --scrollbar-track: rgba(254, 250, 225, 0.12);
+}
+
+body.is-admin-mode .account-hero,
+body.is-admin-mode .account-content {
+  --scrollbar-thumb: var(--yellow);
+  --scrollbar-thumb-hover: var(--cream);
+  --scrollbar-track: rgba(254, 250, 225, 0.12);
+}
 
 /* --------------------------------------------------------------------------
    DIAGRAMA DE GANTT
