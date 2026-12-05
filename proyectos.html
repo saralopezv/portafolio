@@ -91,19 +91,21 @@
                 </button>
               </div>
               <div class="column is-4">
-                <button type="button" class="project-card-v2 gsap-proj mb-4" data-title="Estudio de Ambientes & Scenery" data-cat="Concept Art" data-desc="Exploración de escenarios fantásticos con acuarela y acabado digital.">
-                  <div class="card-visual visual-yellow">
-                    <div class="placeholder-graphic">
-                      <span class="ph-icon">✦</span>
-                      <span class="ph-text">Escenarios & Mundos</span>
-                      <span class="ph-note">Imagen pendiente</span>
+                <div class="project-card-v2 carousel-project gsap-proj mb-4" role="group" aria-label="Carrusel de ambientes y escenarios">
+                  <button type="button" class="carousel-card-open" data-title="Estudio de Ambientes & Scenery" data-cat="Concept Art" data-desc="Exploración de escenarios fantásticos con acuarela y acabado digital." data-images="assets/MALLORY-CONCEPT-ART/Escenario1.jpeg|assets/MALLORY-CONCEPT-ART/Escenario2.jpeg" data-image-index="0" aria-label="Ver detalles de Ambientes & Color Script">
+                    <div class="card-visual visual-yellow has-image carousel-visual">
+                      <img src="assets/MALLORY-CONCEPT-ART/Escenario1.jpeg" alt="Primer escenario de Mallory en el bosque" loading="lazy" decoding="async" />
                     </div>
-                  </div>
-                  <div class="card-meta">
-                    <h4>Ambientes & Color Script</h4>
-                    <p>Atmósfera · Concept visual</p>
-                  </div>
-                </button>
+                    <div class="card-meta">
+                      <h4>Ambientes & Color Script</h4>
+                      <p>Atmósfera · Concept visual</p>
+                    </div>
+                  </button>
+                  <button type="button" class="carousel-control carousel-prev" aria-label="Foto anterior">‹</button>
+                  <span class="carousel-count" aria-live="off">1 / 2</span>
+                  <button type="button" class="carousel-toggle" aria-label="Pausar rotación automática" aria-pressed="false">Ⅱ</button>
+                  <button type="button" class="carousel-control carousel-next" aria-label="Foto siguiente">›</button>
+                </div>
                 <button type="button" class="project-card-v2 gsap-proj" data-title="Diseño de Criaturas" data-cat="Concept Art" data-desc="Estudio de anatomía fantástica y bestiario para proyecto personal.">
                   <div class="card-visual visual-blue">
                     <div class="placeholder-graphic">

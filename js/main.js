@@ -200,53 +200,219 @@ document.addEventListener('DOMContentLoaded', () => {
   const modalCloseBtn = document.querySelector('.modal-close-btn');
   const modalBackdrop = document.querySelector('.modal-backdrop');
 
-  function openModal(title, category, description, imageSrc = '') {
+  let modalImages = [];
+  let modalImageIndex = 0;
+  let modalAutoplayTimer = null;
+  let modalGalleryPaused = false;
+  let modalAutoplayPaused = false;
+  const galleryMotionOK = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function animateGalleryImage(image) {
+    if (!galleryMotionOK || typeof gsap === 'undefined' || !image) return;
+    gsap.fromTo(
+      image,
+      { autoAlpha: 0, x: 16, scale: 1.025 },
+      { autoAlpha: 1, x: 0, scale: 1, duration: 0.65, ease: 'power2.out', clearProps: 'transform' }
+    );
+  }
+
+  function renderModalGallery(title) {
+    if (!modalVisualArea) return;
+    modalVisualArea.replaceChildren();
+
+    if (!modalImages.length) {
+      const text = document.createElement('span');
+      text.className = 'modal-ph-text';
+      text.textContent = 'Muestra del Proyecto';
+      const note = document.createElement('span');
+      note.className = 'modal-ph-sub';
+      note.textContent = 'Espacio para imagen final';
+      modalVisualArea.append(text, note);
+      modalVisualArea.classList.remove('has-image', 'has-gallery');
+      return;
+    }
+
+    const image = document.createElement('img');
+    image.src = modalImages[modalImageIndex];
+    image.alt = `${title ? `Imagen ${modalImageIndex + 1} de ${title}` : 'Imagen del proyecto'}`;
+    image.decoding = 'async';
+    modalVisualArea.appendChild(image);
+    modalVisualArea.classList.add('has-image');
+    animateGalleryImage(image);
+    modalVisualArea.classList.toggle('has-gallery', modalImages.length > 1);
+
+    if (modalImages.length > 1) {
+      const previous = document.createElement('button');
+      previous.type = 'button';
+      previous.className = 'gallery-control gallery-prev';
+      previous.setAttribute('aria-label', 'Foto anterior');
+      previous.textContent = '‹';
+      previous.addEventListener('click', () => changeModalImage(-1, title));
+
+      const next = document.createElement('button');
+      next.type = 'button';
+      next.className = 'gallery-control gallery-next';
+      next.setAttribute('aria-label', 'Foto siguiente');
+      next.textContent = '›';
+      next.addEventListener('click', () => changeModalImage(1, title));
+
+      const counter = document.createElement('span');
+      counter.className = 'gallery-counter';
+      counter.textContent = `${modalImageIndex + 1} / ${modalImages.length}`;
+      counter.setAttribute('aria-live', 'off');
+
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'gallery-toggle';
+      toggle.textContent = modalAutoplayPaused ? '▶' : 'Ⅱ';
+      toggle.setAttribute('aria-label', modalAutoplayPaused ? 'Reanudar rotación automática' : 'Pausar rotación automática');
+      toggle.setAttribute('aria-pressed', String(modalAutoplayPaused));
+      toggle.addEventListener('click', () => {
+        modalAutoplayPaused = !modalAutoplayPaused;
+        toggle.textContent = modalAutoplayPaused ? '▶' : 'Ⅱ';
+        toggle.setAttribute('aria-label', modalAutoplayPaused ? 'Reanudar rotación automática' : 'Pausar rotación automática');
+        toggle.setAttribute('aria-pressed', String(modalAutoplayPaused));
+      });
+
+      modalVisualArea.append(previous, counter, next, toggle);
+    }
+  }
+
+  function changeModalImage(direction, title) {
+    if (modalImages.length < 2) return;
+    modalImageIndex = (modalImageIndex + direction + modalImages.length) % modalImages.length;
+    renderModalGallery(title);
+  }
+
+  function stopModalAutoplay() {
+    if (modalAutoplayTimer) window.clearInterval(modalAutoplayTimer);
+    modalAutoplayTimer = null;
+  }
+
+  function startModalAutoplay() {
+    stopModalAutoplay();
+    if (!galleryMotionOK || modalImages.length < 2) return;
+    modalAutoplayTimer = window.setInterval(() => {
+      if (!modal?.classList.contains('is-active') || modalGalleryPaused || modalAutoplayPaused || document.hidden) return;
+      changeModalImage(1, modalTitle?.textContent || '');
+    }, 5000);
+  }
+
+  modalVisualArea?.addEventListener('pointerenter', () => { modalGalleryPaused = true; });
+  modalVisualArea?.addEventListener('pointerleave', () => { modalGalleryPaused = false; });
+  modalVisualArea?.addEventListener('focusin', (event) => {
+    if (!event.target.closest('.gallery-toggle')) modalGalleryPaused = true;
+  });
+  modalVisualArea?.addEventListener('focusout', (event) => {
+    if (!modalVisualArea.contains(event.relatedTarget) || event.relatedTarget?.closest('.gallery-toggle')) {
+      modalGalleryPaused = false;
+    }
+  });
+
+  function openModal(title, category, description, images = [], startingIndex = 0) {
     if (!modal) return;
     if (modalTitle) modalTitle.textContent = title || 'Proyecto';
     if (modalCat) modalCat.textContent = category || 'Ilustración';
     if (modalDesc) modalDesc.textContent = description || 'Detalles del proyecto visual.';
-
-    if (modalVisualArea) {
-      modalVisualArea.replaceChildren();
-      if (imageSrc) {
-        const image = document.createElement('img');
-        image.src = imageSrc;
-        image.alt = title ? `Imagen del proyecto: ${title}` : 'Imagen del proyecto';
-        image.decoding = 'async';
-        modalVisualArea.appendChild(image);
-        modalVisualArea.classList.add('has-image');
-      } else {
-        const text = document.createElement('span');
-        text.className = 'modal-ph-text';
-        text.textContent = 'Muestra del Proyecto';
-        const note = document.createElement('span');
-        note.className = 'modal-ph-sub';
-        note.textContent = 'Espacio para imagen final';
-        modalVisualArea.append(text, note);
-        modalVisualArea.classList.remove('has-image');
-      }
-    }
+    modalImages = Array.isArray(images) ? images : [];
+    modalImageIndex = Math.max(0, Math.min(startingIndex, modalImages.length - 1));
+    modalGalleryPaused = false;
+    modalAutoplayPaused = false;
+    renderModalGallery(title);
 
     modal.classList.add('is-active');
     modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
     modalCloseBtn?.focus();
+    startModalAutoplay();
   }
 
   function closeModal() {
     if (!modal) return;
+    stopModalAutoplay();
+    modalGalleryPaused = false;
+    modalAutoplayPaused = false;
     modal.classList.remove('is-active');
     modal.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
   }
 
-  document.querySelectorAll('.project-card-v2').forEach((card) => {
+  function getCardImages(card) {
+    const list = card.getAttribute('data-images');
+    if (list) return list.split('|').map((path) => path.trim()).filter(Boolean);
+    const image = card.getAttribute('data-image');
+    return image ? [image] : [];
+  }
+
+  document.querySelectorAll('.project-card-v2:not(.carousel-project)').forEach((card) => {
     card.addEventListener('click', () => {
-      const title = card.getAttribute('data-title');
-      const cat = card.getAttribute('data-cat');
-      const desc = card.getAttribute('data-desc');
-      const image = card.getAttribute('data-image');
-      openModal(title, cat, desc, image);
+      openModal(
+        card.getAttribute('data-title'),
+        card.getAttribute('data-cat'),
+        card.getAttribute('data-desc'),
+        getCardImages(card)
+      );
+    });
+  });
+
+  document.querySelectorAll('.carousel-card-open').forEach((button) => {
+    button.addEventListener('click', () => {
+      const images = getCardImages(button);
+      openModal(
+        button.getAttribute('data-title'),
+        button.getAttribute('data-cat'),
+        button.getAttribute('data-desc'),
+        images,
+        Number.parseInt(button.getAttribute('data-image-index') || '0', 10)
+      );
+    });
+  });
+
+  document.querySelectorAll('.carousel-project').forEach((carousel) => {
+    const opener = carousel.querySelector('.carousel-card-open');
+    const image = carousel.querySelector('.carousel-visual img');
+    const count = carousel.querySelector('.carousel-count');
+    const toggle = carousel.querySelector('.carousel-toggle');
+    const paths = getCardImages(opener);
+    let index = Number.parseInt(opener?.getAttribute('data-image-index') || '0', 10);
+    let autoplayPaused = false;
+
+    const showSlide = (nextIndex) => {
+      if (!image || !paths.length) return;
+      index = (nextIndex + paths.length) % paths.length;
+      image.src = paths[index];
+      image.alt = `Escenario ${index + 1} de Mallory en el bosque`;
+      if (count) count.textContent = `${index + 1} / ${paths.length}`;
+      opener?.setAttribute('data-image-index', String(index));
+      animateGalleryImage(image);
+    };
+
+    if (galleryMotionOK && paths.length > 1) {
+      window.setInterval(() => {
+        const isVisible = carousel.getClientRects().length > 0;
+        const isHovering = window.matchMedia('(hover: hover) and (pointer: fine)').matches && carousel.matches(':hover');
+        const focusedElement = document.activeElement;
+        const isFocusedOnCarousel = carousel.contains(focusedElement) && !focusedElement.classList.contains('carousel-toggle');
+        if (!isVisible || autoplayPaused || isHovering || isFocusedOnCarousel || document.hidden || modal?.classList.contains('is-active')) return;
+        showSlide(index + 1);
+      }, 5000);
+    }
+
+    toggle?.addEventListener('click', (event) => {
+      event.stopPropagation();
+      autoplayPaused = !autoplayPaused;
+      toggle.textContent = autoplayPaused ? '▶' : 'Ⅱ';
+      toggle.setAttribute('aria-label', autoplayPaused ? 'Reanudar rotación automática' : 'Pausar rotación automática');
+      toggle.setAttribute('aria-pressed', String(autoplayPaused));
+    });
+
+    carousel.querySelector('.carousel-prev')?.addEventListener('click', (event) => {
+      event.stopPropagation();
+      showSlide(index - 1);
+    });
+    carousel.querySelector('.carousel-next')?.addEventListener('click', (event) => {
+      event.stopPropagation();
+      showSlide(index + 1);
     });
   });
 
@@ -254,8 +420,13 @@ document.addEventListener('DOMContentLoaded', () => {
   modalBackdrop?.addEventListener('click', closeModal);
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal?.classList.contains('is-active')) {
+    if (!modal?.classList.contains('is-active')) return;
+    if (e.key === 'Escape') {
       closeModal();
+    } else if (e.key === 'ArrowLeft') {
+      changeModalImage(-1, modalTitle?.textContent || '');
+    } else if (e.key === 'ArrowRight') {
+      changeModalImage(1, modalTitle?.textContent || '');
     }
   });
 
@@ -532,8 +703,9 @@ document.addEventListener('DOMContentLoaded', () => {
           const cards = block.querySelectorAll('.project-card-v2');
           
           cards.forEach(card => {
-            const title = card.getAttribute('data-title').toLowerCase();
-            const desc = card.getAttribute('data-desc').toLowerCase();
+            const searchableCard = card.querySelector('.carousel-card-open') || card;
+            const title = (searchableCard.getAttribute('data-title') || '').toLowerCase();
+            const desc = (searchableCard.getAttribute('data-desc') || '').toLowerCase();
             if (title.includes(query) || desc.includes(query)) {
               card.parentElement.style.display = '';
               hasMatch = true;
