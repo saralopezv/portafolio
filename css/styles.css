@@ -135,6 +135,7 @@
 html {
   scroll-behavior: smooth;
   font-size: 16px;
+  max-width: 100%;
 }
 
 body {
@@ -146,6 +147,33 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+}
+
+img, svg, video, canvas {
+  max-width: 100%;
+  height: auto;
+}
+
+h1, h2, h3, h4, p, strong, a, label, button,
+input, textarea, select, small, span {
+  overflow-wrap: anywhere;
+}
+
+input, textarea, select, button {
+  max-width: 100%;
+}
+
+/* Evita desbordes accidentales sin ocultar el scroll interno del Gantt */
+.account-card,
+.account-dashboard,
+.admin-layout,
+.admin-detail-col,
+.request-list,
+.progress-view,
+.gantt,
+.modal-dialog {
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* --------------------------------------------------------------------------
@@ -2771,6 +2799,7 @@ body.is-admin-mode .account-content {
 }
 
 @media (max-width: 768px) {
+  body.mobile-nav-open { overflow: hidden; }
   .account-hero { padding-block: 3.5rem 2.8rem; }
   .account-content { padding-block: 2rem 4rem; }
   .auth-panel { padding: 1.6rem; }
@@ -2801,6 +2830,114 @@ body.is-admin-mode .account-content {
   .block-toggle { align-items: flex-start; }
   .block-chevron { width: 38px; height: 38px; }
   .stat-card { padding: 0.85rem; }
+}
+
+@media (max-width: 480px) {
+  .container {
+    width: min(100% - 2rem, 1140px);
+  }
+
+  section { padding-block: 3.5rem; }
+  .page-content { padding-top: 76px; }
+
+  .custom-nav {
+    height: 68px;
+    grid-template-columns: 58px 1fr 46px;
+  }
+
+  .nav-links { top: 64px; left: 0.25rem; right: 0.25rem; }
+  .nav-brand, .brand-logo { width: 48px; height: 48px; }
+
+  .account-hero h1,
+  .hero-reference-section h1,
+  .about-hero h1,
+  .services-hero h1,
+  .projects-hero h1,
+  .privacy-hero h1 {
+    font-size: clamp(2.15rem, 12vw, 3.2rem);
+    line-height: 1;
+  }
+
+  .account-content { padding-inline: 0; }
+  .auth-panel { padding: 1.25rem; }
+  .auth-switch { grid-template-columns: 1fr; border-radius: 18px; }
+  .auth-tab { border-radius: 12px; }
+
+  .dashboard-heading,
+  .progress-top,
+  .account-section-heading,
+  .admin-detail-top,
+  .admin-inbox-head {
+    align-items: stretch;
+  }
+
+  .block-toggle { padding: 1.1rem; }
+  .block-title { font-size: 1.45rem; }
+  .block-sub { font-size: 0.84rem; }
+  .block-panel { padding-inline: 1.1rem; }
+
+  .account-service-option {
+    grid-template-columns: 22px minmax(0, 1fr);
+  }
+
+  .account-service-option .service-quantity {
+    grid-column: 2;
+    width: 100%;
+  }
+
+  .account-service-price { font-size: 0.82rem; }
+  .request-heading { gap: 0.8rem; }
+  .currency-control { width: 100%; }
+
+  .admin-scope { padding: 0.85rem; }
+  .admin-stats { grid-template-columns: 1fr; }
+  .stat-card { grid-template-columns: 10px 1fr; align-items: center; }
+  .stat-card strong { grid-column: 2; }
+  .stat-label { grid-column: 2; }
+
+  .admin-layout { gap: 1rem; }
+  .admin-inbox { padding: 0.85rem; }
+  .admin-inbox-head { flex-direction: column; }
+  .admin-inbox-head .button { width: 100%; }
+
+  .task-form { padding: 0.9rem; }
+  .task-form-actions .button { width: 100%; }
+
+  .gantt { --gantt-label: 145px; --gantt-day-min: 24px; }
+  .gantt.is-expanded {
+    inset: 0;
+    border-radius: 0;
+    padding: 0.75rem;
+    --gantt-label: 145px;
+    --gantt-day-min: 34px;
+  }
+
+  .gantt-row { min-height: 100px; }
+  .gantt-label-col { padding: 0.75rem 0.75rem 0.75rem 0.45rem; }
+  .gantt-label-col strong { font-size: 0.9rem; }
+  .gantt-meta { align-items: flex-start; flex-direction: column; gap: 0.25rem; }
+  .gantt-dates { font-size: 0.72rem; }
+
+  .request-success { grid-template-columns: 1fr; }
+  .success-spark { display: none; }
+
+  .modal-dialog { max-height: 92vh; }
+  .modal-info { padding: 1.5rem 1.25rem; }
+  .modal-visual { height: 240px; }
+
+  .footer-content { padding-inline: 0.25rem; }
+}
+
+@media (max-width: 360px) {
+  .container { width: min(100% - 1.25rem, 1140px); }
+  .nav-brand, .brand-logo { width: 44px; height: 44px; }
+  .custom-nav { grid-template-columns: 50px 1fr 46px; }
+  .account-hero h1 { font-size: 2.15rem; }
+  .block-toggle { gap: 0.55rem; }
+  .block-chevron { width: 34px; height: 34px; }
+  .admin-scope { padding-inline: 0.55rem; }
+  .gantt { --gantt-label: 125px; --gantt-day-min: 22px; }
+  .gantt.is-expanded { --gantt-label: 125px; --gantt-day-min: 32px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

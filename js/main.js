@@ -12,6 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const isOpen = navMenu.classList.toggle('is-open');
       navToggleBtn.classList.toggle('is-open', isOpen);
       navToggleBtn.setAttribute('aria-expanded', String(isOpen));
+      document.body.classList.toggle('mobile-nav-open', isOpen);
 
       if (typeof gsap !== 'undefined' && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
         if (isOpen) {
@@ -30,13 +31,37 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
+    const closeMobileNav = () => {
+      navMenu.classList.remove('is-open');
+      navToggleBtn.classList.remove('is-open');
+      navToggleBtn.setAttribute('aria-expanded', 'false');
+      document.body.classList.remove('mobile-nav-open');
+    };
+
     navMenu.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => {
-        navMenu.classList.remove('is-open');
-        navToggleBtn.classList.remove('is-open');
-        navToggleBtn.setAttribute('aria-expanded', 'false');
-      });
+      link.addEventListener('click', closeMobileNav);
     });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && navMenu.classList.contains('is-open')) {
+        closeMobileNav();
+        navToggleBtn.focus();
+      }
+    });
+
+    document.addEventListener('pointerdown', (event) => {
+      if (!navMenu.classList.contains('is-open')) return;
+      if (!navMenu.contains(event.target) && !navToggleBtn.contains(event.target)) {
+        closeMobileNav();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 768) closeMobileNav();
+    }, { passive: true });
+
+    const originalToggle = navToggleBtn.onclick;
+    navToggleBtn.onclick = originalToggle;
   }
 
   const navbar = document.querySelector('.navbar-wrapper');
