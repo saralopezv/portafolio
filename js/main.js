@@ -198,7 +198,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const modalDesc = document.querySelector('#modal-desc');
   const modalProjectLinks = document.querySelector('#modal-project-links');
   const modalProjectInstagram = document.querySelector('#modal-project-instagram');
+  const modalProjectInstagramLabel = document.querySelector('#modal-project-instagram-label');
+  const modalProjectInstagramSecondary = document.querySelector('#modal-project-instagram-secondary');
+  const modalProjectInstagramSecondaryLabel = document.querySelector('#modal-project-instagram-secondary-label');
   const modalProjectWebsite = document.querySelector('#modal-project-website');
+  const modalProjectWebsiteLabel = document.querySelector('#modal-project-website-label');
   const modalVisualArea = document.querySelector('#modal-visual-area');
   const modalCloseBtn = document.querySelector('.modal-close-btn');
   const modalBackdrop = document.querySelector('.modal-backdrop');
@@ -387,19 +391,39 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  function setProjectLink(anchor, url) {
+  function setProjectLink(anchor, url, labelElement, label, fallbackLabel) {
     if (!anchor) return false;
     const safeUrl = /^https?:\/\//i.test(url || '') ? url : '';
     anchor.hidden = !safeUrl;
     if (safeUrl) anchor.href = safeUrl;
     else anchor.removeAttribute('href');
+    if (labelElement) labelElement.textContent = label || fallbackLabel;
     return Boolean(safeUrl);
   }
 
   function updateProjectLinks(links = {}) {
-    const hasInstagram = setProjectLink(modalProjectInstagram, links.instagram);
-    const hasWebsite = setProjectLink(modalProjectWebsite, links.website);
-    if (modalProjectLinks) modalProjectLinks.hidden = !(hasInstagram || hasWebsite);
+    const hasInstagram = setProjectLink(
+      modalProjectInstagram,
+      links.instagram,
+      modalProjectInstagramLabel,
+      links.instagramLabel,
+      'Instagram'
+    );
+    const hasSecondaryInstagram = setProjectLink(
+      modalProjectInstagramSecondary,
+      links.instagramSecondary,
+      modalProjectInstagramSecondaryLabel,
+      links.instagramSecondaryLabel,
+      'Instagram'
+    );
+    const hasWebsite = setProjectLink(
+      modalProjectWebsite,
+      links.website,
+      modalProjectWebsiteLabel,
+      links.websiteLabel,
+      'Página web'
+    );
+    if (modalProjectLinks) modalProjectLinks.hidden = !(hasInstagram || hasSecondaryInstagram || hasWebsite);
   }
 
   function openModal(title, category, description, images = [], startingIndex = 0, imageLabel = '', projectLinks = {}) {
@@ -463,7 +487,11 @@ document.addEventListener('DOMContentLoaded', () => {
         button.getAttribute('data-image-label') || button.getAttribute('data-title'),
         {
           instagram: button.getAttribute('data-instagram'),
-          website: button.getAttribute('data-website')
+          instagramLabel: button.getAttribute('data-instagram-label'),
+          instagramSecondary: button.getAttribute('data-instagram-secondary'),
+          instagramSecondaryLabel: button.getAttribute('data-instagram-secondary-label'),
+          website: button.getAttribute('data-website'),
+          websiteLabel: button.getAttribute('data-website-label')
         }
       );
     });

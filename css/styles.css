@@ -1457,7 +1457,10 @@ p:last-child {
   background: #F2E8CF;
 }
 
-.portrait-carousel .carousel-visual img { object-fit: contain; }
+.portrait-carousel .carousel-visual img,
+.contained-carousel .carousel-visual img { object-fit: contain; }
+
+.contained-carousel .carousel-visual { background: #F2E8CF; }
 
 .carousel-control,
 .gallery-control {
@@ -2767,6 +2770,7 @@ body.is-admin-mode .account-content {
 
 .modal-desc {
   max-width: 68ch;
+  white-space: pre-line;
   font-size: clamp(1rem, 1.2vw, 1.12rem);
   color: var(--plum);
   margin: 0 0 1.35rem;
