@@ -349,6 +349,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function showAuth() {
+    collapseGantt();
     setAdminMode(false);
     setHeroVisible(true);
     if (authPanel) authPanel.hidden = false;
@@ -357,6 +358,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function showDashboard() {
+    collapseGantt();
     setAdminMode(false);
     setHeroVisible(false);
     if (authPanel) authPanel.hidden = true;
@@ -371,6 +373,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function showAdmin() {
+    collapseGantt();
     setAdminMode(true);
     setHeroVisible(false);
     if (authPanel) authPanel.hidden = true;
@@ -627,6 +630,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function handleLogout() {
+    collapseGantt();
     clearSession();
     activeRequest = null;
     adminTasks = [];
@@ -640,8 +644,67 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* ---------------- Diagrama de Gantt ---------------- */
 
+  let ganttBackdrop = null;
+
+  function collapseGantt() {
+    document.querySelectorAll('.gantt.is-expanded').forEach((gantt) => {
+      gantt.classList.remove('is-expanded');
+      const button = gantt.querySelector('.gantt-expand');
+      if (button) {
+        button.textContent = 'Expandir';
+        button.setAttribute('aria-expanded', 'false');
+      }
+    });
+    if (ganttBackdrop) {
+      ganttBackdrop.remove();
+      ganttBackdrop = null;
+    }
+    document.body.style.removeProperty('overflow');
+  }
+
+  function toggleGanttExpand(gantt) {
+    if (!gantt) return;
+    const expanding = !gantt.classList.contains('is-expanded');
+    collapseGantt();
+    if (!expanding) return;
+
+    gantt.classList.add('is-expanded');
+    const button = gantt.querySelector('.gantt-expand');
+    if (button) {
+      button.textContent = 'Contraer';
+      button.setAttribute('aria-expanded', 'true');
+    }
+
+    if (!ganttBackdrop) {
+      ganttBackdrop = document.createElement('div');
+      ganttBackdrop.className = 'gantt-backdrop';
+      ganttBackdrop.addEventListener('click', collapseGantt);
+      document.body.appendChild(ganttBackdrop);
+    }
+    document.body.style.overflow = 'hidden';
+
+    if (motionOK()) {
+      window.gsap.from(gantt, { autoAlpha: 0, scale: 0.97, duration: 0.35, ease: 'power2.out', clearProps: 'all' });
+      window.gsap.from(gantt.querySelectorAll('.gantt-bar'), {
+        scaleX: 0,
+        transformOrigin: 'left center',
+        duration: 0.5,
+        stagger: 0.06,
+        delay: 0.12,
+        ease: 'power2.out',
+        clearProps: 'transform'
+      });
+    }
+  }
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') collapseGantt();
+  });
+
   function renderGantt(container, tasks, { editable = false, onPick = null } = {}) {
     if (!container) return;
+    // Si algo ya está expandido (y se vuelve a pintar), se cierra para no dejar el fondo huérfano.
+    collapseGantt();
     container.replaceChildren();
 
     const parsed = (tasks || [])
@@ -654,6 +717,22 @@ document.addEventListener('DOMContentLoaded', () => {
     const minDate = new Date(Math.min(...parsed.map((task) => task.startDate.getTime())));
     const maxDate = new Date(Math.max(...parsed.map((task) => task.endDate.getTime())));
     const totalDays = daysBetween(minDate, maxDate) + 1;
+
+    // Barra superior: rango de fechas + botón de expandir.
+    const toolbar = document.createElement('div');
+    toolbar.className = 'gantt-toolbar';
+    const summary = document.createElement('span');
+    summary.className = 'gantt-summary';
+    summary.textContent = `${parsed.length} ${parsed.length === 1 ? 'etapa' : 'etapas'} · ${formatShortDate(minDate)} → ${formatShortDate(maxDate)}`;
+    const expandButton = document.createElement('button');
+    expandButton.type = 'button';
+    expandButton.className = 'gantt-expand';
+    expandButton.textContent = 'Expandir';
+    expandButton.setAttribute('aria-expanded', 'false');
+    expandButton.setAttribute('aria-label', 'Expandir el diagrama de Gantt a pantalla completa');
+    expandButton.addEventListener('click', () => toggleGanttExpand(container));
+    toolbar.append(summary, expandButton);
+    container.appendChild(toolbar);
 
     const scroll = document.createElement('div');
     scroll.className = 'gantt-scroll';
