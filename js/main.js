@@ -875,4 +875,86 @@ document.addEventListener('DOMContentLoaded', () => {
     navigator.serviceWorker.register('./sw.js', { scope: './' })
       .catch((error) => console.warn('No se pudo registrar la PWA de fresí:', error));
   }
+
+  // PWA: botón «Instalar app» en la navegación.
+  const installBtn = document.getElementById('nav-install-btn');
+  if (installBtn) {
+    const isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true;
+    const isIOS =
+      /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    let deferredPrompt = null;
+
+    // Chrome/Edge/Android avisan cuando la instalación está disponible.
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      deferredPrompt = event;
+      installBtn.hidden = isStandalone;
+    });
+
+    window.addEventListener('appinstalled', () => {
+      installBtn.hidden = true;
+      closeInstallHelp();
+    });
+
+    // En iPhone/iPad no existe el prompt automático: se muestra la ayuda manual.
+    if (!isStandalone && isIOS) {
+      installBtn.hidden = false;
+    }
+
+    const closeInstallHelp = () => {
+      const overlay = document.getElementById('install-help');
+      if (!overlay || overlay.hidden) return;
+      overlay.hidden = true;
+      installBtn.focus();
+    };
+
+    const openInstallHelp = () => {
+      let overlay = document.getElementById('install-help');
+      if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'install-help';
+        overlay.className = 'install-help-overlay';
+        overlay.hidden = true;
+        overlay.innerHTML = `
+          <div class="install-help-panel" role="dialog" aria-modal="true" aria-labelledby="install-help-title">
+            <button class="install-help-close" type="button" aria-label="Cerrar ayuda de instalación">✕</button>
+            <h3 id="install-help-title">Instalar fresí</h3>
+            <p class="install-help-intro">Guarda el portafolio en tu dispositivo para abrirlo con un toque, incluso sin conexión.</p>
+            <ol class="install-help-steps">
+              <li><strong>iPhone / iPad (Safari):</strong> toca el botón <span class="install-help-share">Compartir</span> y elige <strong>Añadir a pantalla de inicio</strong>.</li>
+              <li><strong>Android (Chrome):</strong> abre el menú <span class="install-help-menu">⋮</span> y toca <strong>Instalar aplicación</strong>.</li>
+              <li><strong>Computador (Chrome / Edge):</strong> usa el ícono de instalación en la barra de direcciones o el menú <span class="install-help-menu">⋮</span> → <strong>Instalar aplicación</strong>.</li>
+            </ol>
+            <p class="install-help-note">El login y las solicitudes necesitan internet; el resto del portafolio queda guardado.</p>
+          </div>`;
+        document.body.appendChild(overlay);
+
+        overlay.querySelector('.install-help-close').addEventListener('click', closeInstallHelp);
+        overlay.addEventListener('click', (event) => {
+          if (event.target === overlay) closeInstallHelp();
+        });
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') closeInstallHelp();
+        });
+      }
+      overlay.hidden = false;
+      overlay.querySelector('.install-help-close').focus();
+    };
+
+    installBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        try {
+          const choice = await deferredPrompt.userChoice;
+          if (choice.outcome === 'accepted') installBtn.hidden = true;
+        } catch { /* El usuario puede cerrar el diálogo sin decidir. */ }
+        deferredPrompt = null;
+        return;
+      }
+      openInstallHelp();
+    });
+  }
 });
