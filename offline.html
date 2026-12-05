@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#41232F" />
+    <title>Sin conexión | fresí</title>
+    <style>
+      :root { color-scheme: light; --cream: #FEFAE1; --plum: #41232F; --wine: #8D2F51; --yellow: #EBCB7A; }
+      * { box-sizing: border-box; }
+      body { display: grid; min-height: 100vh; margin: 0; place-items: center; padding: 1.5rem; background: var(--plum); color: var(--plum); font-family: 'DM Sans', Arial, sans-serif; }
+      main { width: min(100%, 560px); padding: clamp(1.5rem, 6vw, 3rem); border: 2px solid var(--plum); border-radius: 14px 28px 16px 24px; background: var(--cream); text-align: center; box-shadow: 9px 10px 0 rgba(0,0,0,.2); }
+      img { width: 72px; height: auto; margin-bottom: 1rem; }
+      h1 { margin: 0 0 .75rem; font: 700 clamp(2rem, 8vw, 3.2rem)/1.05 Georgia, serif; }
+      p { line-height: 1.65; }
+      a { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; margin-top: .75rem; padding: .7rem 1.2rem; border-radius: 999px; background: var(--wine); color: var(--cream); font-weight: 700; text-decoration: none; }
+      a:hover, a:focus-visible { background: var(--yellow); color: var(--plum); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="assets/logo.png" alt="" />
+      <h1>Estás sin conexión</h1>
+      <p>El portafolio guardado sigue disponible. Para enviar solicitudes, iniciar sesión o ver cambios recientes, vuelve a conectarte a internet.</p>
+      <a href="index.html">Volver al inicio</a>
+    </main>
+  </body>
+</html>

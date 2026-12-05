@@ -869,4 +869,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
   }
+
+  // PWA: registro del service worker para instalación y caché del shell estático.
+  if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
+    navigator.serviceWorker.register('./sw.js', { scope: './' })
+      .catch((error) => console.warn('No se pudo registrar la PWA de fresí:', error));
+  }
 });

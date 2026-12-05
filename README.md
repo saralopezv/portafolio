@@ -20,6 +20,7 @@ Diseñar e implementar un avance funcional y operativo del portafolio profesiona
 | Registro e inicio de sesión (tabla `users`) | Implementada; requiere aplicar el SQL de la sección de configuración | Página `cuenta.html`. |
 | Enviar solicitud asociada a la cuenta | Implementada; requiere probar con las credenciales del proyecto | Un `INSERT` en `public.requests` con `user_id`. |
 | Ver historial de solicitudes | Implementada | Pestaña «Mis solicitudes» del panel. |
+| Instalar como app (PWA) y abrir el portafolio sin conexión | Implementada | `manifest.webmanifest`, `sw.js` e iconos de instalación. El contenido de Supabase requiere internet. |
 | Roles `admin` / `user` asignados en la base de datos | Implementada | Columna `rol` de `public.users`; enrutado en `js/account.js`. |
 | Panel admin: bandeja de solicitudes de todos los usuarios | Implementada | Vista admin de `cuenta.html`. |
 | Diagrama de Gantt editable por el admin | Implementada | Tabla `public.tasks`; crear, editar y eliminar tareas. |
@@ -40,11 +41,23 @@ El sitio usa HTML, CSS y JavaScript sin proceso de compilación. Para probar la 
 5. Abre `http://localhost:8000` y entra a **Mi cuenta**.
 6. Crea una cuenta, inicia sesión, envía una solicitud y revisa la pestaña **Mis solicitudes**.
 
+### Instalar como aplicación (PWA)
+
+Publicada en Vercel (HTTPS), la web se puede instalar desde el navegador:
+
+- **Android / Chrome:** abre el sitio, toca el menú ⋮ y elige **Instalar aplicación** o **Añadir a pantalla de inicio**.
+- **Escritorio / Chrome o Edge:** usa el icono **Instalar** de la barra de direcciones o la opción de instalación del menú.
+- **iPhone / iPad:** en Safari, toca **Compartir → Añadir a pantalla de inicio**.
+
+La primera visita requiere conexión para descargar el shell. Después se conservan las páginas y recursos básicos; las imágenes se guardan al visitarlas. El login, las solicitudes y demás datos de Supabase necesitan internet.
+
 ## 📁 Estructura del Código y Carpetas
 
 *   **Raíz (`/`):** Contiene `index.html`, `sobre-mi.html`, `proyectos.html`, `servicios.html`, `cuenta.html` y `privacidad.html`.
 *   **`/css`:** `styles.css` centraliza la identidad visual y las variables de color y tipografía.
-*   **`/js/main.js`:** Navegación móvil, modales, filtros, búsqueda y animaciones de la galería continua.
+*   **`/js/main.js`:** Navegación móvil, modales, filtros, búsqueda, animaciones de la galería y registro del service worker.
+*   **`/manifest.webmanifest` y `/sw.js`:** Configuración instalable de la PWA y caché del shell estático.
+*   **`/offline.html` e iconos `/assets/pwa-*`:** Pantalla sin conexión e iconos de instalación.
 *   **`/js/supabase-config.js`:** Project URL y Publishable/anon key pública que usa el navegador. No guardar aquí una `service_role` key.
 *   **`/js/account.js`:** Registro e inicio de sesión comparando `email`/`pass` en `public.users`, sesión y rol en `localStorage`, enrutado admin/usuario, cálculo de estimado, `INSERT`/`SELECT` de solicitudes, CRUD de tareas (`public.tasks`) y renderizado del diagrama de Gantt.
 *   **Supabase:** `public.users` guarda las cuentas (`full_name`, `email`, `phone`, `pass`, `rol`), `public.requests` guarda las solicitudes asociadas mediante `user_id` y `public.tasks` guarda las etapas del Gantt de cada solicitud. No se usa Supabase Auth ni confirmación de correo.
