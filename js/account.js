@@ -2,6 +2,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const config = window.SUPABASE_CONFIG;
   const configWarning = document.getElementById('config-warning');
   const notice = document.getElementById('account-notice');
+  const accountHero = document.querySelector('.account-hero');
   const authPanel = document.getElementById('auth-panel');
   const dashboard = document.getElementById('account-dashboard');
   const adminDashboard = document.getElementById('admin-dashboard');
@@ -15,6 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const requestForm = document.getElementById('request-form');
   const submitButton = document.getElementById('submit-request');
+  const requestNotice = document.getElementById('request-notice');
   const successPanel = document.getElementById('request-success');
   const serviceOptions = document.getElementById('service-options');
   const currencySelect = document.getElementById('request-currency');
@@ -342,8 +344,13 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.classList.toggle('is-admin-mode', Boolean(active));
   }
 
+  function setHeroVisible(visible) {
+    if (accountHero) accountHero.hidden = !visible;
+  }
+
   function showAuth() {
     setAdminMode(false);
+    setHeroVisible(true);
     if (authPanel) authPanel.hidden = false;
     if (dashboard) dashboard.hidden = true;
     if (adminDashboard) adminDashboard.hidden = true;
@@ -351,6 +358,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function showDashboard() {
     setAdminMode(false);
+    setHeroVisible(false);
     if (authPanel) authPanel.hidden = true;
     if (dashboard) dashboard.hidden = false;
     if (adminDashboard) adminDashboard.hidden = true;
@@ -364,6 +372,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function showAdmin() {
     setAdminMode(true);
+    setHeroVisible(false);
     if (authPanel) authPanel.hidden = true;
     if (dashboard) dashboard.hidden = true;
     if (adminDashboard) adminDashboard.hidden = false;
@@ -743,18 +752,39 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function handleSubmitRequest(event) {
     event.preventDefault();
-    if (!supabaseClient || !session?.id) return;
+
+    const setRequestNotice = (message, type = 'info') => {
+      if (!requestNotice) return;
+      requestNotice.textContent = message;
+      requestNotice.className = `account-notice is-${type}`;
+      requestNotice.hidden = !message;
+      if (message) {
+        requestNotice.scrollIntoView({ block: 'nearest', behavior: motionOK() ? 'smooth' : 'auto' });
+        if (motionOK()) {
+          window.gsap.from(requestNotice, { y: -8, autoAlpha: 0, duration: 0.3, ease: 'power1.out', clearProps: 'all' });
+        }
+      }
+    };
+
+    if (!supabaseClient) {
+      setRequestNotice('Supabase no está conectado. Revisa js/supabase-config.js.', 'error');
+      return;
+    }
+    if (!session?.id) {
+      setRequestNotice('Tu sesión expiró. Cierra sesión y vuelve a entrar para enviar la solicitud.', 'error');
+      return;
+    }
 
     const description = String(document.getElementById('request-details')?.value || '').trim();
     const currency = currencySelect?.value || 'COP';
     const selectedServices = getSelectedServices();
 
     if (selectedServices.length === 0) {
-      setNotice('Selecciona al menos un servicio.', 'error');
+      setRequestNotice('Selecciona al menos un servicio.', 'error');
       return;
     }
     if (description.length < 10 || description.length > 2000) {
-      setNotice('Describe tu idea en un texto de entre 10 y 2000 caracteres.', 'error');
+      setRequestNotice('Describe tu idea en un texto de entre 10 y 2000 caracteres.', 'error');
       return;
     }
 
@@ -764,7 +794,7 @@ document.addEventListener('DOMContentLoaded', () => {
     );
 
     submitButton.disabled = true;
-    setNotice('Enviando tu solicitud…');
+    setRequestNotice('Enviando tu solicitud…');
 
     // Un solo INSERT: solo viaja el user_id de la sesión, no nombre/correo/teléfono.
     const { error } = await supabaseClient.from('requests').insert({
@@ -779,11 +809,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (error) {
       console.error('Request insert failed:', error);
-      setNotice('No se pudo enviar. Revisa la conexión, las columnas de public.requests y la política de INSERT.', 'error');
+      setRequestNotice('No se pudo enviar. Revisa la conexión, las columnas de public.requests y la política de INSERT.', 'error');
       return;
     }
 
-    setNotice('');
+    setRequestNotice('');
     requestForm.reset();
     serviceOptions?.querySelectorAll('input[type="checkbox"]').forEach((checkbox) => {
       checkbox.checked = false;
