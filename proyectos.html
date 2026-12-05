@@ -340,6 +340,21 @@
       </div>
     </div>
 
+    <!-- VISOR AMPLIADO DE ILUSTRACIONES -->
+    <div class="image-viewer" id="project-image-viewer" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Ilustración ampliada" hidden>
+      <button class="image-viewer-backdrop" id="image-viewer-backdrop" type="button" aria-label="Cerrar imagen ampliada"></button>
+      <div class="image-viewer-frame">
+        <button class="image-viewer-close" id="image-viewer-close" type="button" aria-label="Cerrar vista ampliada">✕</button>
+        <button class="image-viewer-nav image-viewer-prev" id="image-viewer-prev" type="button" aria-label="Imagen anterior">‹</button>
+        <figure class="image-viewer-figure">
+          <img id="image-viewer-image" alt="" />
+          <figcaption class="image-viewer-caption" id="image-viewer-caption"></figcaption>
+        </figure>
+        <button class="image-viewer-nav image-viewer-next" id="image-viewer-next" type="button" aria-label="Imagen siguiente">›</button>
+        <span class="image-viewer-count" id="image-viewer-count" aria-live="off"></span>
+      </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
     <script src="js/main.js"></script>

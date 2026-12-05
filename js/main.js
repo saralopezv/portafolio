@@ -199,6 +199,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const modalVisualArea = document.querySelector('#modal-visual-area');
   const modalCloseBtn = document.querySelector('.modal-close-btn');
   const modalBackdrop = document.querySelector('.modal-backdrop');
+  const imageViewer = document.querySelector('#project-image-viewer');
+  const imageViewerImage = document.querySelector('#image-viewer-image');
+  const imageViewerCaption = document.querySelector('#image-viewer-caption');
+  const imageViewerCount = document.querySelector('#image-viewer-count');
+  const imageViewerClose = document.querySelector('#image-viewer-close');
+  const imageViewerBackdrop = document.querySelector('#image-viewer-backdrop');
+  const imageViewerPrev = document.querySelector('#image-viewer-prev');
+  const imageViewerNext = document.querySelector('#image-viewer-next');
 
   let modalImages = [];
   let modalImageIndex = 0;
@@ -238,6 +246,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const imageName = modalImageLabel || title || 'proyecto';
     image.alt = `${imageName} · imagen ${modalImageIndex + 1}`;
     image.decoding = 'async';
+    image.tabIndex = 0;
+    image.setAttribute('role', 'button');
+    image.setAttribute('aria-label', `Ampliar ${image.alt}`);
+    image.title = 'Haz clic para ampliar';
     modalVisualArea.appendChild(image);
     modalVisualArea.classList.add('has-image');
     animateGalleryImage(image);
@@ -286,6 +298,67 @@ document.addEventListener('DOMContentLoaded', () => {
     renderModalGallery(title);
   }
 
+  function renderImageViewer() {
+    if (!imageViewer || !imageViewerImage || !modalImages.length) return;
+    imageViewerImage.src = modalImages[modalImageIndex];
+    imageViewerImage.alt = `${modalImageLabel || modalTitle?.textContent || 'Proyecto'} · imagen ${modalImageIndex + 1}`;
+    if (imageViewerCaption) imageViewerCaption.textContent = modalImageLabel || modalTitle?.textContent || 'Ilustración';
+    if (imageViewerCount) {
+      imageViewerCount.textContent = modalImages.length > 1 ? `${modalImageIndex + 1} / ${modalImages.length}` : '';
+      imageViewerCount.hidden = modalImages.length < 2;
+    }
+    if (imageViewerPrev) imageViewerPrev.hidden = modalImages.length < 2;
+    if (imageViewerNext) imageViewerNext.hidden = modalImages.length < 2;
+    if (galleryMotionOK && typeof gsap !== 'undefined') {
+      gsap.fromTo(imageViewerImage, { autoAlpha: 0, scale: 0.985 }, { autoAlpha: 1, scale: 1, duration: 0.35, ease: 'power2.out', clearProps: 'transform' });
+    }
+  }
+
+  function openImageViewer() {
+    if (!imageViewer || !modalImages.length) return;
+    modalGalleryPaused = true;
+    renderImageViewer();
+    imageViewer.hidden = false;
+    imageViewer.setAttribute('aria-hidden', 'false');
+    imageViewerClose?.focus();
+  }
+
+  function changeViewerImage(direction) {
+    if (!imageViewer || imageViewer.hidden || modalImages.length < 2) return;
+    modalImageIndex = (modalImageIndex + direction + modalImages.length) % modalImages.length;
+    renderImageViewer();
+  }
+
+  function closeImageViewer({ restoreFocus = true } = {}) {
+    if (!imageViewer || imageViewer.hidden) return;
+    imageViewer.hidden = true;
+    imageViewer.setAttribute('aria-hidden', 'true');
+    modalGalleryPaused = false;
+    // Mantiene sincronizado el carrusel pequeño del popup con la última imagen vista.
+    renderModalGallery(modalTitle?.textContent || '');
+    if (restoreFocus) {
+      const imageTrigger = modalVisualArea?.querySelector('img');
+      if (imageTrigger) imageTrigger.focus();
+      else modalCloseBtn?.focus();
+    }
+  }
+
+  modalVisualArea?.addEventListener('click', (event) => {
+    if (event.target instanceof HTMLImageElement) openImageViewer();
+  });
+
+  modalVisualArea?.addEventListener('keydown', (event) => {
+    if (event.target instanceof HTMLImageElement && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      openImageViewer();
+    }
+  });
+
+  imageViewerClose?.addEventListener('click', () => closeImageViewer());
+  imageViewerBackdrop?.addEventListener('click', () => closeImageViewer());
+  imageViewerPrev?.addEventListener('click', () => changeViewerImage(-1));
+  imageViewerNext?.addEventListener('click', () => changeViewerImage(1));
+
   function stopModalAutoplay() {
     if (modalAutoplayTimer) window.clearInterval(modalAutoplayTimer);
     modalAutoplayTimer = null;
@@ -295,7 +368,7 @@ document.addEventListener('DOMContentLoaded', () => {
     stopModalAutoplay();
     if (!galleryMotionOK || modalImages.length < 2) return;
     modalAutoplayTimer = window.setInterval(() => {
-      if (!modal?.classList.contains('is-active') || modalGalleryPaused || modalAutoplayPaused || document.hidden) return;
+      if (!modal?.classList.contains('is-active') || (imageViewer && !imageViewer.hidden) || modalGalleryPaused || modalAutoplayPaused || document.hidden) return;
       changeModalImage(1, modalTitle?.textContent || '');
     }, 5000);
   }
@@ -332,6 +405,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function closeModal() {
     if (!modal) return;
+    if (imageViewer && !imageViewer.hidden) closeImageViewer({ restoreFocus: false });
     stopModalAutoplay();
     modalGalleryPaused = false;
     modalAutoplayPaused = false;
@@ -425,6 +499,20 @@ document.addEventListener('DOMContentLoaded', () => {
   modalBackdrop?.addEventListener('click', closeModal);
 
   document.addEventListener('keydown', (e) => {
+    if (imageViewer && !imageViewer.hidden) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeImageViewer();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        changeViewerImage(-1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        changeViewerImage(1);
+      }
+      return;
+    }
+
     if (!modal?.classList.contains('is-active')) return;
     if (e.key === 'Escape') {
       closeModal();
