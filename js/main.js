@@ -196,14 +196,36 @@ document.addEventListener('DOMContentLoaded', () => {
   const modalCat = document.querySelector('#modal-cat');
   const modalTitle = document.querySelector('#modal-title');
   const modalDesc = document.querySelector('#modal-desc');
+  const modalVisualArea = document.querySelector('#modal-visual-area');
   const modalCloseBtn = document.querySelector('.modal-close-btn');
   const modalBackdrop = document.querySelector('.modal-backdrop');
 
-  function openModal(title, category, description) {
+  function openModal(title, category, description, imageSrc = '') {
     if (!modal) return;
     if (modalTitle) modalTitle.textContent = title || 'Proyecto';
     if (modalCat) modalCat.textContent = category || 'Ilustración';
     if (modalDesc) modalDesc.textContent = description || 'Detalles del proyecto visual.';
+
+    if (modalVisualArea) {
+      modalVisualArea.replaceChildren();
+      if (imageSrc) {
+        const image = document.createElement('img');
+        image.src = imageSrc;
+        image.alt = title ? `Imagen del proyecto: ${title}` : 'Imagen del proyecto';
+        image.decoding = 'async';
+        modalVisualArea.appendChild(image);
+        modalVisualArea.classList.add('has-image');
+      } else {
+        const text = document.createElement('span');
+        text.className = 'modal-ph-text';
+        text.textContent = 'Muestra del Proyecto';
+        const note = document.createElement('span');
+        note.className = 'modal-ph-sub';
+        note.textContent = 'Espacio para imagen final';
+        modalVisualArea.append(text, note);
+        modalVisualArea.classList.remove('has-image');
+      }
+    }
 
     modal.classList.add('is-active');
     modal.setAttribute('aria-hidden', 'false');
@@ -223,7 +245,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const title = card.getAttribute('data-title');
       const cat = card.getAttribute('data-cat');
       const desc = card.getAttribute('data-desc');
-      openModal(title, cat, desc);
+      const image = card.getAttribute('data-image');
+      openModal(title, cat, desc, image);
     });
   });
 
