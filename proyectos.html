@@ -76,7 +76,7 @@
             <div class="project-block gsap-reveal-block" data-category="Concept Art">
             <div class="block-label">
               <span class="cat-badge">Concept Art</span>
-              <h3>Bocetos, personajes y mundos</h3>
+              <h3>Personajes y Mundos</h3>
             </div>
             <div class="columns is-multiline">
               <div class="column is-8">
@@ -92,7 +92,7 @@
               </div>
               <div class="column is-4">
                 <div class="project-card-v2 carousel-project gsap-proj mb-4" role="group" aria-label="Carrusel de ambientes y escenarios">
-                  <button type="button" class="carousel-card-open" data-title="Estudio de Ambientes & Scenery" data-cat="Concept Art" data-desc="Exploración de escenarios fantásticos con acuarela y acabado digital." data-images="assets/MALLORY-CONCEPT-ART/Escenario1.jpeg|assets/MALLORY-CONCEPT-ART/Escenario2.jpeg" data-image-index="0" aria-label="Ver detalles de Ambientes & Color Script">
+                  <button type="button" class="carousel-card-open" data-title="Estudio de Ambientes & Scenery" data-cat="Concept Art" data-desc="Exploración de escenarios fantásticos con acuarela y acabado digital." data-images="assets/MALLORY-CONCEPT-ART/Escenario1.jpeg|assets/MALLORY-CONCEPT-ART/Escenario2.jpeg" data-image-label="Escenario de Mallory" data-image-index="0" aria-label="Ver detalles de Ambientes & Color Script">
                     <div class="card-visual visual-yellow has-image carousel-visual">
                       <img src="assets/MALLORY-CONCEPT-ART/Escenario1.jpeg" alt="Primer escenario de Mallory en el bosque" loading="lazy" decoding="async" />
                     </div>
@@ -106,19 +106,44 @@
                   <button type="button" class="carousel-toggle" aria-label="Pausar rotación automática" aria-pressed="false">Ⅱ</button>
                   <button type="button" class="carousel-control carousel-next" aria-label="Foto siguiente">›</button>
                 </div>
-                <button type="button" class="project-card-v2 gsap-proj" data-title="Diseño de Criaturas" data-cat="Concept Art" data-desc="Estudio de anatomía fantástica y bestiario para proyecto personal.">
-                  <div class="card-visual visual-blue">
-                    <div class="placeholder-graphic">
-                      <span class="ph-icon">🐾</span>
-                      <span class="ph-text">Criaturas Fantásticas</span>
-                      <span class="ph-note">Imagen pendiente</span>
+              </div>
+            </div>
+
+            <!-- Fila nueva: dos personajes, sin alterar el bloque principal -->
+            <div class="columns is-multiline character-project-row mt-4">
+              <div class="column is-6">
+                <div class="project-card-v2 carousel-project portrait-carousel gsap-proj" role="group" aria-label="Carrusel del personaje Musky">
+                  <button type="button" class="carousel-card-open" data-title="Musky — Superviviente mutante" data-cat="Concept Art" data-desc="Musky es un hámster usado en laboratorios para la experimentación. Después de caer en desechos tóxicos sufre varias mutaciones; su deseo de vivir y optimismo lo llevan a seguir adelante, desarrollando inmunidad a los desechos tóxicos y a la radiación." data-images="assets/BESTIARIOS-PERSONAJES/musky 1.png|assets/BESTIARIOS-PERSONAJES/musky 2.png" data-image-label="Musky" data-image-index="0" aria-label="Ver detalles del personaje Musky">
+                    <div class="card-visual visual-green has-image carousel-visual">
+                      <img src="assets/BESTIARIOS-PERSONAJES/musky 1.png" alt="Musky, primera ilustración del personaje" loading="lazy" decoding="async" />
                     </div>
-                  </div>
-                  <div class="card-meta">
-                    <h4>Bestiario & Anatomía</h4>
-                    <p>Lápiz · Tinta · Digital</p>
-                  </div>
-                </button>
+                    <div class="card-meta">
+                      <h4>Musky — Superviviente mutante</h4>
+                      <p>Bestiario · Mutación · Resiliencia</p>
+                    </div>
+                  </button>
+                  <button type="button" class="carousel-control carousel-prev" aria-label="Foto anterior de Musky">‹</button>
+                  <span class="carousel-count" aria-live="off">1 / 2</span>
+                  <button type="button" class="carousel-toggle" aria-label="Pausar rotación automática" aria-pressed="false">Ⅱ</button>
+                  <button type="button" class="carousel-control carousel-next" aria-label="Foto siguiente de Musky">›</button>
+                </div>
+              </div>
+              <div class="column is-6">
+                <div class="project-card-v2 carousel-project portrait-carousel gsap-proj" role="group" aria-label="Carrusel del personaje Moonthy">
+                  <button type="button" class="carousel-card-open" data-title="Moonthy — Polilla caniche" data-cat="Concept Art" data-desc="Moonthy es una criatura que vive oculta en el bosque, se hace pasar por una polilla caniche y se camufla entre ellas, ocultando su verdadero aspecto. Moonthy hizo por sí mismo su capa, que simula sus alas, y su máscara." data-images="assets/BESTIARIOS-PERSONAJES/back.png|assets/BESTIARIOS-PERSONAJES/front.png|assets/BESTIARIOS-PERSONAJES/side.png" data-image-label="Moonthy" data-image-index="0" aria-label="Ver detalles del personaje Moonthy">
+                    <div class="card-visual visual-blue has-image carousel-visual">
+                      <img src="assets/BESTIARIOS-PERSONAJES/back.png" alt="Moonthy visto desde atrás" loading="lazy" decoding="async" />
+                    </div>
+                    <div class="card-meta">
+                      <h4>Moonthy — Polilla caniche</h4>
+                      <p>Diseño de criatura · Vistas de personaje</p>
+                    </div>
+                  </button>
+                  <button type="button" class="carousel-control carousel-prev" aria-label="Foto anterior de Moonthy">‹</button>
+                  <span class="carousel-count" aria-live="off">1 / 3</span>
+                  <button type="button" class="carousel-toggle" aria-label="Pausar rotación automática" aria-pressed="false">Ⅱ</button>
+                  <button type="button" class="carousel-control carousel-next" aria-label="Foto siguiente de Moonthy">›</button>
+                </div>
               </div>
             </div>
           </div>

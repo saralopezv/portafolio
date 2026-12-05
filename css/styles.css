@@ -156,7 +156,8 @@ img, svg, video, canvas {
 
 h1, h2, h3, h4, p, strong, a, label, button,
 input, textarea, select, small, span {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 input, textarea, select, button {
@@ -1270,6 +1271,36 @@ p:last-child {
   color: var(--cream);
 }
 
+/* Contraste explícito para filtros y búsqueda sobre el fondo plum */
+.projects-section .filter-buttons .button {
+  color: var(--cream) !important;
+  border-color: rgba(254, 250, 225, 0.9);
+}
+
+.projects-section .filter-buttons .button:hover,
+.projects-section .filter-buttons .button:focus-visible {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: var(--plum) !important;
+}
+
+.projects-section .filter-buttons .button.is-active,
+.projects-section .filter-buttons .button.btn-cream {
+  background: var(--cream);
+  border-color: var(--cream);
+  color: var(--plum) !important;
+}
+
+.projects-section #portfolio-search {
+  color: var(--cream) !important;
+  caret-color: var(--yellow);
+}
+
+.projects-section #portfolio-search::placeholder {
+  color: rgba(254, 250, 225, 0.78);
+  opacity: 1;
+}
+
 .light-tag {
   color: var(--yellow) !important;
 }
@@ -1418,6 +1449,13 @@ p:last-child {
 .carousel-card-open .card-visual { flex: 0 0 auto; }
 .carousel-card-open .card-meta { width: 100%; }
 
+.portrait-carousel .carousel-visual {
+  aspect-ratio: 5 / 4;
+  background: #F2E8CF;
+}
+
+.portrait-carousel .carousel-visual img { object-fit: contain; }
+
 .carousel-control,
 .gallery-control {
   position: absolute;
@@ -1518,18 +1556,30 @@ p:last-child {
   font-weight: 700;
 }
 
+.card-meta {
+  min-width: 0;
+  padding: 0.15rem 0.1rem 0.25rem;
+}
+
 .card-meta h4 {
-  font-size: 1.25rem;
+  font-size: clamp(1.08rem, 1.4vw, 1.3rem);
   font-weight: 700;
   color: var(--plum);
-  margin-bottom: 0.3rem;
+  margin: 0 0 0.45rem;
+  line-height: 1.28;
+  letter-spacing: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 .card-meta p {
-  font-size: 0.85rem;
+  font-size: 0.92rem;
   color: var(--wine);
   font-weight: 600;
+  line-height: 1.5;
   margin: 0;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 /* --------------------------------------------------------------------------
@@ -2612,10 +2662,14 @@ body.is-admin-mode .account-content {
 }
 
 .modal-desc {
-  font-size: 1.05rem;
+  max-width: 68ch;
+  font-size: clamp(1rem, 1.2vw, 1.12rem);
   color: var(--plum);
-  margin-bottom: 2rem;
-  line-height: 1.6;
+  margin: 0 0 2rem;
+  line-height: 1.78;
+  letter-spacing: 0.005em;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 .modal-details {
@@ -2963,6 +3017,7 @@ body.is-admin-mode .account-content {
     width: min(100% - 2rem, 1140px);
   }
 
+  .character-project-row > .column { flex: 0 0 100%; width: 100%; max-width: 100%; }
   section { padding-block: 3.5rem; }
   .page-content { padding-top: 76px; }
 

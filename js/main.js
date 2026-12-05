@@ -202,6 +202,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let modalImages = [];
   let modalImageIndex = 0;
+  let modalImageLabel = '';
   let modalAutoplayTimer = null;
   let modalGalleryPaused = false;
   let modalAutoplayPaused = false;
@@ -234,7 +235,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const image = document.createElement('img');
     image.src = modalImages[modalImageIndex];
-    image.alt = `${title ? `Imagen ${modalImageIndex + 1} de ${title}` : 'Imagen del proyecto'}`;
+    const imageName = modalImageLabel || title || 'proyecto';
+    image.alt = `${imageName} · imagen ${modalImageIndex + 1}`;
     image.decoding = 'async';
     modalVisualArea.appendChild(image);
     modalVisualArea.classList.add('has-image');
@@ -309,13 +311,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  function openModal(title, category, description, images = [], startingIndex = 0) {
+  function openModal(title, category, description, images = [], startingIndex = 0, imageLabel = '') {
     if (!modal) return;
     if (modalTitle) modalTitle.textContent = title || 'Proyecto';
     if (modalCat) modalCat.textContent = category || 'Ilustración';
     if (modalDesc) modalDesc.textContent = description || 'Detalles del proyecto visual.';
     modalImages = Array.isArray(images) ? images : [];
     modalImageIndex = Math.max(0, Math.min(startingIndex, modalImages.length - 1));
+    modalImageLabel = imageLabel || title || 'proyecto';
     modalGalleryPaused = false;
     modalAutoplayPaused = false;
     renderModalGallery(title);
@@ -363,7 +366,8 @@ document.addEventListener('DOMContentLoaded', () => {
         button.getAttribute('data-cat'),
         button.getAttribute('data-desc'),
         images,
-        Number.parseInt(button.getAttribute('data-image-index') || '0', 10)
+        Number.parseInt(button.getAttribute('data-image-index') || '0', 10),
+        button.getAttribute('data-image-label') || button.getAttribute('data-title')
       );
     });
   });
@@ -381,7 +385,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!image || !paths.length) return;
       index = (nextIndex + paths.length) % paths.length;
       image.src = paths[index];
-      image.alt = `Escenario ${index + 1} de Mallory en el bosque`;
+      const imageLabel = opener?.getAttribute('data-image-label') || opener?.getAttribute('data-title') || 'Proyecto';
+      image.alt = `${imageLabel} · imagen ${index + 1}`;
       if (count) count.textContent = `${index + 1} / ${paths.length}`;
       opener?.setAttribute('data-image-index', String(index));
       animateGalleryImage(image);
