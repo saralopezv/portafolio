@@ -2,7 +2,7 @@
 
 * **Nombre del estudiante:** Sara López Valencia
 * **Asignatura:** Aplicaciones móviles y web (Equivalente al alcance de Lenguaje de Programación para APPs)
-* **Momento Evaluativo:** 2
+* **Momento Evaluativo:** 3
 
 ## 📝 Problema
 La necesidad de centralizar y exponer de manera profesional el trabajo creativo, ilustraciones, diseños y concept art desarrollados a lo largo de mi carrera como diseñadora crossmedia, permitiendo a potenciales clientes o reclutadores filtrar, explorar y contactarme fácilmente.
